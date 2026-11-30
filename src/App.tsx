@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import LoadingScreen from './components/LoadingScreen';
 import HomePage from './components/HomePage';
 import AboutPage from './components/AboutPage';
 import ProjectsPage from './components/ProjectsPage';
@@ -90,6 +91,10 @@ function getInitialRoute(): RouteState {
 }
 
 function App() {
+  const [isLoading, setIsLoading] = useState(true);
+  const handleLoadingComplete = useCallback(() => {
+    setIsLoading(false);
+  }, []);
   const [route, setRoute] = useState<RouteState>(getInitialRoute);
   const [portfolioData, setPortfolioData] = useState<PortfolioDataState>(
     getDefaultPortfolioData,
@@ -241,7 +246,8 @@ function App() {
     setPortfolioData(nextData);
   };
 
-  if (route.page === 'about') {
+  const renderPage = () => {
+    if (route.page === 'about') {
     return <AboutPage onNavigatePage={handleNavigatePage} />;
   }
 
@@ -319,6 +325,14 @@ function App() {
       projects={projects}
       onNavigatePage={handleNavigatePage}
     />
+  );
+  };
+
+  return (
+    <>
+      {isLoading && <LoadingScreen onComplete={handleLoadingComplete} />}
+      {renderPage()}
+    </>
   );
 }
 
