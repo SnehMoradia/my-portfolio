@@ -2,6 +2,7 @@ import {
   ALL_PROJECTS,
   BANNER_BACKGROUNDS,
   BLOG_POSTS,
+  CONTACT_EMAIL,
   DEFAULT_TECH_STACK_SRC,
   THUMBNAIL_PRESETS,
   type BlogPostItem,
@@ -312,10 +313,51 @@ export async function apiSendContactMessage(payload: {
   email: string;
   message: string;
 }): Promise<ContactSendResponse> {
-  return requestJson<ContactSendResponse>('/api/contact', {
-    method: 'POST',
-    body: JSON.stringify(payload),
-  });
+  try {
+    return await requestJson<ContactSendResponse>('/api/contact', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  } catch (error) {
+    const isMissingApi =
+      error instanceof Error &&
+      (error.message.includes('(404)') || error.message.includes('(405)'));
+
+    if (!isMissingApi) {
+      throw error;
+    }
+
+    const res = await fetch(
+      `https://formsubmit.co/ajax/${encodeURIComponent(CONTACT_EMAIL)}`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({
+          name: payload.name,
+          email: payload.email,
+          message: payload.message,
+          _subject: `Portfolio Contact from ${payload.name}`,
+        }),
+      },
+    );
+
+    if (!res.ok) {
+      throw new Error(`Unable to send message (${res.status}).`);
+    }
+
+    return {
+      ok: true,
+      id: `fs-${Date.now()}`,
+      recipient: CONTACT_EMAIL,
+      delivered: true,
+      deliveryMethod: 'formsubmit',
+      deliveryStatus: 'sent',
+      note: 'Message sent via FormSubmit.',
+    };
+  }
 }
 
 export async function apiFetchMessages(): Promise<MessagesListResponse> {
