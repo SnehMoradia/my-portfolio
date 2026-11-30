@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450" fill="none">
+  <rect width="800" height="450" rx="16" fill="#0F141B"/>
+  <rect x="28" y="28" width="744" height="394" rx="14" fill="#161B22" stroke="#D5FF3F" stroke-opacity="0.25"/>
+  <circle cx="54" cy="54" r="7" fill="#FF5F56"/>
+  <circle cx="76" cy="54" r="7" fill="#FFBD2E"/>
+  <circle cx="98" cy="54" r="7" fill="#27C93F"/>
+  <text x="130" y="59" fill="#8B949E" font-family="monospace" font-size="16">MediaFusion · Python Web App</text>
+  <rect x="64" y="98" width="526" height="52" rx="10" fill="#0D1117" stroke="#242938"/>
+  <text x="86" y="130" fill="#8B949E" font-family="monospace" font-size="15">https://youtube.com/playlist?list=...</text>
+  <rect x="606" y="98" width="130" height="52" rx="10" fill="#D5FF3F"/>
+  <text x="671" y="130" text-anchor="middle" fill="#161B22" font-family="DM Sans, sans-serif" font-size="16" font-weight="700">Fetch</text>
+  <rect x="64" y="176" width="212" height="196" rx="12" fill="#242938"/>
+  <polygon points="150,236 150,296 202,266" fill="#D5FF3F"/>
+  <text x="170" y="346" text-anchor="middle" fill="#FFFFFF" font-family="DM Sans, sans-serif" font-size="15" font-weight="700">Video &amp; Reels</text>
+  <rect x="294" y="176" width="212" height="196" rx="12" fill="#242938"/>
+  <circle cx="400" cy="264" r="34" stroke="#00A398" stroke-width="8"/>
+  <text x="400" y="346" text-anchor="middle" fill="#FFFFFF" font-family="DM Sans, sans-serif" font-size="15" font-weight="700">Audio / MP3</text>
+  <rect x="524" y="176" width="212" height="196" rx="12" fill="#242938"/>
+  <rect x="572" y="232" width="116" height="16" rx="4" fill="#D5FF3F"/>
+  <rect x="572" y="260" width="90" height="16" rx="4" fill="#8B949E"/>
+  <rect x="572" y="288" width="104" height="16" rx="4" fill="#8B949E"/>
+  <text x="630" y="346" text-anchor="middle" fill="#FFFFFF" font-family="DM Sans, sans-serif" font-size="15" font-weight="700">Full Playlists</text>
+</svg>

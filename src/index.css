@@ -1,0 +1,137 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: 'Humane';
+  src: url('./assets/fonts/humane/Humane-Thin.ttf') format('truetype');
+  font-weight: 100;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Humane';
+  src: url('./assets/fonts/humane/Humane-ExtraLight.ttf') format('truetype');
+  font-weight: 200;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Humane';
+  src: url('./assets/fonts/humane/Humane-Light.ttf') format('truetype');
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Humane';
+  src: url('./assets/fonts/humane/Humane-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Humane';
+  src: url('./assets/fonts/humane/Humane-Medium.ttf') format('truetype');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Humane';
+  src: url('./assets/fonts/humane/Humane-SemiBold.ttf') format('truetype');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Humane';
+  src: url('./assets/fonts/humane/Humane-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@theme {
+  --color-neon-green: #d5ff3f;
+  --color-black-blue: #161b22;
+  --color-dark-blue: #242938;
+  --color-grey: #8b949e;
+  --color-canvas: #131313;
+  --color-marquee-fill: #1c1c1c;
+  --color-marquee-stroke: rgba(189, 226, 58, 0.2);
+  --color-footer-muted: #6c757d;
+  --color-footer-copyright: #636b73;
+
+  --font-humane: 'Humane';
+  --font-marquee: 'Bebas Neue', sans-serif;
+  --font-sans-hero: 'General Sans', 'DM Sans', sans-serif;
+  --font-ui: 'DM Sans', sans-serif;
+  --font-body: 'Nunito', sans-serif;
+  --font-poppins: 'Poppins', 'DM Sans', sans-serif;
+
+  --animate-marquee-left: marquee-scroll-left 48s linear infinite;
+  --animate-marquee-right: marquee-scroll-right 54s linear infinite;
+  --animate-skills-marquee: skills-marquee-scroll 32s linear infinite;
+
+  @keyframes marquee-scroll-left {
+    from {
+      transform: translateX(-85px);
+    }
+    to {
+      transform: translateX(calc(-50% - 85px));
+    }
+  }
+
+  @keyframes marquee-scroll-right {
+    from {
+      transform: translateX(-50%);
+    }
+    to {
+      transform: translateX(0%);
+    }
+  }
+
+  @keyframes skills-marquee-scroll {
+    from {
+      transform: translateX(-85px);
+    }
+    to {
+      transform: translateX(calc(-50% - 85px));
+    }
+  }
+}
+
+@utility font-opsz-14 {
+  font-variation-settings: "opsz" 14;
+}
+
+@layer base {
+  :root {
+    color-scheme: dark;
+    scroll-behavior: smooth;
+  }
+
+  html,
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-white);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+  }
+
+  #root {
+    width: 100%;
+    min-height: 100vh;
+  }
+
+  button {
+    cursor: pointer;
+  }
+}

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450" fill="none">
+  <rect width="800" height="450" rx="16" fill="#0F141B"/>
+  <rect x="28" y="28" width="744" height="394" rx="14" fill="#161B22" stroke="#D5FF3F" stroke-opacity="0.25"/>
+  <rect x="64" y="72" width="672" height="244" rx="14" fill="#0D1117" stroke="#242938"/>
+  <circle cx="290" cy="194" r="54" fill="#242938" stroke="#D5FF3F" stroke-width="3"/>
+  <rect x="282" y="164" width="16" height="60" rx="4" fill="#D5FF3F"/>
+  <rect x="260" y="186" width="60" height="16" rx="4" fill="#D5FF3F"/>
+  <circle cx="490" cy="172" r="16" fill="#00A398"/>
+  <circle cx="534" cy="198" r="16" fill="#D5FF3F"/>
+  <circle cx="490" cy="224" r="16" fill="#3B82F6"/>
+  <circle cx="446" cy="198" r="16" fill="#FF5C00"/>
+  <text x="400" y="362" text-anchor="middle" fill="#FFFFFF" font-family="DM Sans, sans-serif" font-size="22" font-weight="700">TypeScript Monorepo Game Workspace</text>
+  <text x="400" y="392" text-anchor="middle" fill="#8B949E" font-family="monospace" font-size="15">pnpm workspaces · shared game engine &amp; artifacts</text>
+</svg>

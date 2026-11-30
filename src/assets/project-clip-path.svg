@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450" fill="none">
+  <rect width="800" height="450" rx="16" fill="#0F141B"/>
+  <rect x="28" y="28" width="744" height="394" rx="14" fill="#161B22" stroke="#D5FF3F" stroke-opacity="0.25"/>
+  <circle cx="54" cy="54" r="7" fill="#FF5F56"/>
+  <circle cx="76" cy="54" r="7" fill="#FFBD2E"/>
+  <circle cx="98" cy="54" r="7" fill="#27C93F"/>
+  <text x="130" y="59" fill="#8B949E" font-family="monospace" font-size="16">tailwindcss-clip-path-utils</text>
+  <polygon points="170,118 258,206 170,294 82,206" fill="#D5FF3F" fill-opacity="0.9"/>
+  <polygon points="400,118 492,294 308,294" fill="#00A398"/>
+  <polygon points="630,118 706,162 706,250 630,294 554,250 554,162" fill="#3B82F6"/>
+  <rect x="64" y="332" width="672" height="52" rx="10" fill="#0D1117" stroke="#242938"/>
+  <text x="400" y="364" text-anchor="middle" fill="#D5FF3F" font-family="monospace" font-size="16">clip-polygon-diamond · clip-polygon-triangle · clip-polygon-hexagon</text>
+</svg>

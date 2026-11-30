@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450" fill="none">
+  <rect width="800" height="450" rx="16" fill="#0F141B"/>
+  <rect x="28" y="28" width="744" height="394" rx="14" fill="#161B22" stroke="#D5FF3F" stroke-opacity="0.25"/>
+  <circle cx="54" cy="54" r="7" fill="#FF5F56"/>
+  <circle cx="76" cy="54" r="7" fill="#FFBD2E"/>
+  <circle cx="98" cy="54" r="7" fill="#27C93F"/>
+  <text x="130" y="59" fill="#8B949E" font-family="monospace" font-size="16">tailwindcss-hexcolor</text>
+  <rect x="56" y="102" width="154" height="190" rx="14" fill="#D5FF3F"/>
+  <rect x="234" y="102" width="154" height="190" rx="14" fill="#00A398"/>
+  <rect x="412" y="102" width="154" height="190" rx="14" fill="#3B82F6"/>
+  <rect x="590" y="102" width="154" height="190" rx="14" fill="#FF5C00"/>
+  <text x="133" y="328" text-anchor="middle" fill="#D5FF3F" font-family="monospace" font-size="16">#D5FF3F</text>
+  <text x="311" y="328" text-anchor="middle" fill="#FFFFFF" font-family="monospace" font-size="16">#00A398</text>
+  <text x="489" y="328" text-anchor="middle" fill="#FFFFFF" font-family="monospace" font-size="16">#3B82F6</text>
+  <text x="667" y="328" text-anchor="middle" fill="#FFFFFF" font-family="monospace" font-size="16">#FF5C00</text>
+  <rect x="56" y="352" width="688" height="44" rx="10" fill="#0D1117" stroke="#242938"/>
+  <text x="400" y="380" text-anchor="middle" fill="#8B949E" font-family="monospace" font-size="16">bg-hex-d5ff3f · text-hex-161b22 · border-hex-00a398/40</text>
+</svg>

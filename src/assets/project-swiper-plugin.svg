@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450" fill="none">
+  <rect width="800" height="450" rx="16" fill="#0F141B"/>
+  <rect x="28" y="28" width="744" height="394" rx="14" fill="#161B22" stroke="#D5FF3F" stroke-opacity="0.25"/>
+  <circle cx="54" cy="54" r="7" fill="#FF5F56"/>
+  <circle cx="76" cy="54" r="7" fill="#FFBD2E"/>
+  <circle cx="98" cy="54" r="7" fill="#27C93F"/>
+  <text x="130" y="59" fill="#8B949E" font-family="monospace" font-size="16">tailwindcss-swiper-slider</text>
+  <rect x="52" y="92" width="696" height="58" rx="10" fill="#0D1117" stroke="#242938"/>
+  <text x="72" y="126" fill="#D5FF3F" font-family="monospace" font-size="18">&lt;div class=&quot;swiper swiper-slides-3 swiper-gap-6 swiper-theme-neon&quot;&gt;</text>
+  <rect x="52" y="176" width="216" height="208" rx="12" fill="#242938" stroke="#D5FF3F" stroke-opacity="0.45"/>
+  <rect x="292" y="168" width="216" height="224" rx="12" fill="#1D2535" stroke="#D5FF3F" stroke-width="2"/>
+  <rect x="532" y="176" width="216" height="208" rx="12" fill="#242938" stroke="#D5FF3F" stroke-opacity="0.45"/>
+  <text x="160" y="285" text-anchor="middle" fill="#8B949E" font-family="DM Sans, sans-serif" font-size="18" font-weight="700">Slide 01</text>
+  <text x="400" y="275" text-anchor="middle" fill="#D5FF3F" font-family="DM Sans, sans-serif" font-size="22" font-weight="700">Zero-JS Config</text>
+  <text x="400" y="305" text-anchor="middle" fill="#FFFFFF" font-family="DM Sans, sans-serif" font-size="15">Pure Tailwind Utilities</text>
+  <text x="640" y="285" text-anchor="middle" fill="#8B949E" font-family="DM Sans, sans-serif" font-size="18" font-weight="700">Slide 03</text>
+</svg>

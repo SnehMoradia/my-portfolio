@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450" fill="none">
+  <rect width="800" height="450" rx="16" fill="#0F141B"/>
+  <rect x="28" y="28" width="744" height="394" rx="14" fill="#161B22" stroke="#D5FF3F" stroke-opacity="0.25"/>
+  <rect x="28" y="28" width="208" height="394" rx="14" fill="#0D1117"/>
+  <text x="54" y="68" fill="#D5FF3F" font-family="DM Sans, sans-serif" font-size="20" font-weight="700">ChatBox</text>
+  <rect x="46" y="96" width="172" height="40" rx="8" fill="#242938"/>
+  <text x="64" y="121" fill="#FFFFFF" font-family="DM Sans, sans-serif" font-size="14" font-weight="700"># general-team</text>
+  <rect x="46" y="148" width="172" height="40" rx="8" fill="#161B22"/>
+  <text x="64" y="173" fill="#8B949E" font-family="DM Sans, sans-serif" font-size="14"># ui-architecture</text>
+  <rect x="46" y="200" width="172" height="40" rx="8" fill="#161B22"/>
+  <text x="64" y="225" fill="#8B949E" font-family="DM Sans, sans-serif" font-size="14"># design-sync</text>
+  <rect x="264" y="64" width="320" height="58" rx="12" fill="#242938"/>
+  <text x="284" y="99" fill="#FFFFFF" font-family="DM Sans, sans-serif" font-size="15">Shipped real-time TypeScript channels</text>
+  <rect x="412" y="144" width="332" height="58" rx="12" fill="#D5FF3F"/>
+  <text x="432" y="179" fill="#161B22" font-family="DM Sans, sans-serif" font-size="15" font-weight="700">Client + Server WebSocket sync live!</text>
+  <rect x="264" y="224" width="286" height="58" rx="12" fill="#242938"/>
+  <text x="284" y="259" fill="#FFFFFF" font-family="DM Sans, sans-serif" font-size="15">Presence indicators look crisp.</text>
+  <rect x="264" y="346" width="480" height="48" rx="10" fill="#0D1117" stroke="#242938"/>
+  <text x="286" y="375" fill="#8B949E" font-family="DM Sans, sans-serif" font-size="14">Message #general-team...</text>
+</svg>

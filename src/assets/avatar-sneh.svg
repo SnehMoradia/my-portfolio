@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="532" height="532" viewBox="0 0 532 532" fill="none">
+  <rect width="532" height="532" rx="18" fill="#131313"/>
+  <defs>
+    <radialGradient id="smGlow" cx="50%" cy="42%" r="58%">
+      <stop offset="0%" stop-color="#D5FF3F" stop-opacity="0.22"/>
+      <stop offset="65%" stop-color="#161B22" stop-opacity="0.6"/>
+      <stop offset="100%" stop-color="#131313" stop-opacity="1"/>
+    </radialGradient>
+    <pattern id="smGrid" width="38" height="38" patternUnits="userSpaceOnUse">
+      <path d="M 38 0 L 0 0 0 38" fill="none" stroke="#FFFFFF" stroke-opacity="0.06" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="532" height="532" rx="18" fill="url(#smGrid)"/>
+  <rect width="532" height="532" rx="18" fill="url(#smGlow)"/>
+  <rect x="28" y="28" width="476" height="476" rx="14" stroke="#D5FF3F" stroke-opacity="0.25" stroke-width="1.5"/>
+  <circle cx="266" cy="226" r="126" fill="#161B22" stroke="#D5FF3F" stroke-width="2.5"/>
+  <text x="266" y="256" text-anchor="middle" fill="#D5FF3F" font-family="DM Sans, Arial, sans-serif" font-size="96" font-weight="700" letter-spacing="-4">SM</text>
+  <rect x="116" y="388" width="300" height="44" rx="22" fill="#242938" stroke="#D5FF3F" stroke-opacity="0.35" stroke-width="1.2"/>
+  <text x="266" y="416" text-anchor="middle" fill="#FFFFFF" font-family="DM Sans, Arial, sans-serif" font-size="18" font-weight="700">Sneh Moradia · UI Architect</text>
+  <text x="266" y="466" text-anchor="middle" fill="#8B949E" font-family="DM Sans, Arial, sans-serif" font-size="15" font-weight="500">Ahmedabad, India · React &amp; Tailwind CSS</text>
+</svg>

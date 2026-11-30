@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450" fill="none">
+  <rect width="800" height="450" rx="16" fill="#0F141B"/>
+  <rect x="28" y="28" width="744" height="394" rx="14" fill="#161B22" stroke="#D5FF3F" stroke-opacity="0.25"/>
+  <circle cx="54" cy="54" r="7" fill="#FF5F56"/>
+  <circle cx="76" cy="54" r="7" fill="#FFBD2E"/>
+  <circle cx="98" cy="54" r="7" fill="#27C93F"/>
+  <text x="130" y="59" fill="#8B949E" font-family="monospace" font-size="16">tailwindcss-percent-utils</text>
+  <rect x="64" y="106" width="672" height="36" rx="8" fill="#242938"/>
+  <rect x="64" y="106" width="538" height="36" rx="8" fill="#D5FF3F"/>
+  <text x="90" y="130" fill="#161B22" font-family="monospace" font-size="16" font-weight="700">w-80p (80%)</text>
+  <rect x="64" y="164" width="672" height="36" rx="8" fill="#242938"/>
+  <rect x="64" y="164" width="437" height="36" rx="8" fill="#00A398"/>
+  <text x="90" y="188" fill="#FFFFFF" font-family="monospace" font-size="16" font-weight="700">w-65p (65%)</text>
+  <rect x="64" y="222" width="672" height="36" rx="8" fill="#242938"/>
+  <rect x="64" y="222" width="268" height="36" rx="8" fill="#3B82F6"/>
+  <text x="90" y="246" fill="#FFFFFF" font-family="monospace" font-size="16" font-weight="700">w-40p (40%)</text>
+  <rect x="64" y="294" width="672" height="90" rx="10" fill="#0D1117" stroke="#242938"/>
+  <text x="400" y="334" text-anchor="middle" fill="#FFFFFF" font-family="DM Sans, sans-serif" font-size="20" font-weight="700">Percentage Sizing, Spacing &amp; Flex Utilities</text>
+  <text x="400" y="364" text-anchor="middle" fill="#8B949E" font-family="monospace" font-size="15">w-37p · h-62p · top-15p · basis-45p (No brackets)</text>
+</svg>

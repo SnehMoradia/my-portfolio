@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450" fill="none">
+  <rect width="800" height="450" rx="16" fill="#0F141B"/>
+  <rect x="28" y="28" width="744" height="394" rx="14" fill="#161B22" stroke="#D5FF3F" stroke-opacity="0.25"/>
+  <text x="64" y="84" fill="#D5FF3F" font-family="DM Sans, sans-serif" font-size="18" font-weight="700">QUESTION 04 / 10</text>
+  <text x="64" y="132" fill="#FFFFFF" font-family="DM Sans, sans-serif" font-size="30" font-weight="700">Interactive JavaScript Quiz App</text>
+  <rect x="64" y="168" width="324" height="58" rx="10" fill="#242938"/>
+  <text x="88" y="203" fill="#FFFFFF" font-family="DM Sans, sans-serif" font-size="16">A. Document Object Model</text>
+  <rect x="412" y="168" width="324" height="58" rx="10" fill="#D5FF3F"/>
+  <text x="436" y="203" fill="#161B22" font-family="DM Sans, sans-serif" font-size="16" font-weight="700">B. Event Delegation ✓</text>
+  <rect x="64" y="246" width="324" height="58" rx="10" fill="#242938"/>
+  <text x="88" y="281" fill="#8B949E" font-family="DM Sans, sans-serif" font-size="16">C. Prototype Chain</text>
+  <rect x="412" y="246" width="324" height="58" rx="10" fill="#242938"/>
+  <text x="436" y="281" fill="#8B949E" font-family="DM Sans, sans-serif" font-size="16">D. Closure Scope</text>
+  <rect x="64" y="334" width="672" height="46" rx="10" fill="#0D1117" stroke="#242938"/>
+  <text x="400" y="363" text-anchor="middle" fill="#8B949E" font-family="DM Sans, sans-serif" font-size="15">Timed questions · instant score tracking · HTML, CSS &amp; JavaScript</text>
+</svg>

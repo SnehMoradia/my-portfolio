@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450" fill="none">
+  <rect width="800" height="450" rx="16" fill="#0F141B"/>
+  <rect x="28" y="28" width="744" height="394" rx="14" fill="#161B22" stroke="#00A398" stroke-opacity="0.4"/>
+  <text x="64" y="82" fill="#00C9BC" font-family="DM Sans, sans-serif" font-size="20" font-weight="700">EXPLORE BEYOND</text>
+  <text x="64" y="156" fill="#FFFFFF" font-family="DM Sans, sans-serif" font-size="40" font-weight="700">Travel Website</text>
+  <text x="64" y="194" fill="#8B949E" font-family="DM Sans, sans-serif" font-size="18">Curated destination cards &amp; interactive itineraries</text>
+  <rect x="64" y="236" width="212" height="144" rx="12" fill="#0E3440"/>
+  <rect x="294" y="236" width="212" height="144" rx="12" fill="#16304B"/>
+  <rect x="524" y="236" width="212" height="144" rx="12" fill="#242938"/>
+  <text x="170" y="314" text-anchor="middle" fill="#FFFFFF" font-family="DM Sans, sans-serif" font-size="18" font-weight="700">Mountain Trails</text>
+  <text x="400" y="314" text-anchor="middle" fill="#FFFFFF" font-family="DM Sans, sans-serif" font-size="18" font-weight="700">Coastal Escapes</text>
+  <text x="630" y="314" text-anchor="middle" fill="#D5FF3F" font-family="DM Sans, sans-serif" font-size="18" font-weight="700">City Tours</text>
+</svg>
