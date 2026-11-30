@@ -447,10 +447,14 @@ export async function handlePortfolioApi(req, res) {
         deliveryNote: delivery.note,
       };
 
-      await withWriteLock(async () => {
-        const existing = await loadMessages();
-        await writeJsonAtomic(MESSAGES_PATH, [entry, ...existing]);
-      });
+      try {
+        await withWriteLock(async () => {
+          const existing = await loadMessages();
+          await writeJsonAtomic(MESSAGES_PATH, [entry, ...existing]);
+        });
+      } catch {
+        // Ignore persistence errors on read-only serverless filesystems (e.g. Vercel)
+      }
 
       sendJson(res, 201, {
         ok: true,
