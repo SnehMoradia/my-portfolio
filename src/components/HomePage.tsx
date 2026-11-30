@@ -354,7 +354,7 @@ export default function HomePage({
 
             <button
               type="button"
-              className="border-2 border-black rounded-[17px] px-5 py-2.5 inline-flex items-center justify-center gap-[14px] font-body font-bold text-[25px] leading-normal text-black-blue whitespace-nowrap transition-[background-color,transform] duration-200 hover:bg-[rgba(22,27,34,0.08)] hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-neon-green focus-visible:outline-offset-4"
+              className="border-2 border-black rounded-[17px] px-5 py-2.5 max-[640px]:px-4 max-[640px]:py-2 inline-flex items-center justify-center gap-[14px] max-[640px]:gap-2.5 font-body font-bold text-[25px] max-[640px]:text-[20px] leading-normal text-black-blue whitespace-nowrap cursor-pointer transition-[background-color,transform] duration-200 hover:bg-[rgba(22,27,34,0.08)] hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-black-blue focus-visible:outline-offset-4"
               onClick={handleContactClick}
             >
               <span>Contact Me</span>
