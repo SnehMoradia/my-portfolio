@@ -23,7 +23,7 @@ export default function Footer({ onNavigatePage }: FooterProps) {
       <img
         src={logoWhiteImg}
         alt="Sneh Moradia logo"
-        className="w-[280px] h-[189.412px] object-contain shrink-0"
+        className="w-[280px] h-[189.412px] object-contain shrink-0 max-[860px]:w-[180px] max-[860px]:h-auto"
       />
 
       <div className="flex flex-col items-end justify-end text-right max-[860px]:items-start max-[860px]:text-left">
@@ -35,8 +35,8 @@ export default function Footer({ onNavigatePage }: FooterProps) {
           <span className="font-bold text-neon-green">pixel</span>{' '}
           <span className="font-medium text-footer-muted">at a time.</span>
         </p>
-        <div className="flex flex-wrap items-center justify-end gap-3 max-[860px]:justify-start">
-          <p className="font-body font-semibold text-[20px] leading-normal text-footer-copyright">
+        <div className="flex flex-wrap items-center justify-end gap-2 max-[860px]:justify-start">
+          <p className="font-body font-semibold text-[20px] leading-normal text-footer-copyright whitespace-nowrap max-[640px]:text-[15px]">
             © 2026 Sneh Moradia
           </p>
           <span className="text-footer-copyright" aria-hidden="true">

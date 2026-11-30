@@ -143,7 +143,7 @@ export default function HomePage({
       <Navbar activeNav={activeNav} onSelectNav={handleSelectNav} />
 
       <section
-        className="relative w-full h-[764px] flex flex-col items-center max-[860px]:h-[620px]"
+        className="relative w-full h-[764px] flex flex-col items-center overflow-hidden max-[860px]:h-auto max-[860px]:pb-12"
         aria-label="Introduction"
       >
         <div
@@ -252,13 +252,13 @@ export default function HomePage({
             >
               About
             </h2>
-            <p className="w-full font-body font-normal text-[26.664px] leading-normal text-black-blue text-left max-[860px]:text-[20px]">
+            <p className="w-full font-body font-normal text-[26.664px] leading-normal text-black-blue text-left max-[860px]:text-[17px] max-[860px]:leading-[1.6]">
               {ABOUT_COPY}
             </p>
             <div className="w-full flex justify-end">
               <button
                 type="button"
-                className="bg-dark-blue text-neon-green rounded-[8.888px] h-[50.661px] min-w-[111.988px] px-[20.44px] inline-flex items-center justify-center font-ui font-bold text-[22.22px] leading-normal font-opsz-14 transition-[transform,filter] duration-200 hover:-translate-y-0.5 hover:brightness-110 focus-visible:outline-2 focus-visible:outline-neon-green focus-visible:outline-offset-4"
+                className="bg-dark-blue text-neon-green rounded-[8.888px] h-[50.661px] min-w-[111.988px] px-[20.44px] inline-flex items-center justify-center font-ui font-bold text-[22.22px] leading-normal font-opsz-14 transition-[transform,filter] duration-200 hover:-translate-y-0.5 hover:brightness-110 focus-visible:outline-2 focus-visible:outline-neon-green focus-visible:outline-offset-4 max-[860px]:h-[44px] max-[860px]:text-[18px]"
                 onClick={handleMoreClick}
               >
                 More...

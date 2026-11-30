@@ -100,11 +100,11 @@ export default function ProjectDescriptionPage({
                 <img
                   src={project.techStackSrc}
                   alt={project.techStackAlt}
-                  className="w-[260.587px] h-[57.546px] object-cover pointer-events-none"
+                  className="w-[260.587px] max-w-full h-[57.546px] object-contain pointer-events-none"
                 />
               </div>
 
-              <div className="flex items-center gap-2.5 flex-wrap">
+              <div className="flex items-center gap-2.5 flex-wrap max-[640px]:w-full max-[640px]:grid max-[640px]:grid-cols-2">
                 {project.demoUrl ? (
                   <a
                     href={project.demoUrl}

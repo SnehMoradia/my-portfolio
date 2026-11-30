@@ -138,13 +138,13 @@ export default function ContactPage({
               <h2 className="font-humane font-bold text-[141.141px] leading-[0.8883] text-black-blue whitespace-nowrap max-[1200px]:text-[108px] max-[860px]:text-[clamp(72px,18vw,110px)]">
                 Get in Touch
               </h2>
-              <p className="mt-4 font-body font-normal text-[25px] leading-normal text-black-blue max-w-[465px] max-[860px]:text-[20px]">
+              <p className="mt-4 font-body font-normal text-[25px] leading-normal text-black-blue max-w-[465px] max-[860px]:text-[17px] max-[860px]:leading-[1.6]">
                 If you are interested in my work or want to provide feedback
                 about this website, I am open to exchanging ideas .
               </p>
               <a
                 href={`mailto:${CONTACT_EMAIL}`}
-                className="mt-5 inline-flex items-center font-ui font-bold text-[17px] text-black-blue underline underline-offset-4 hover:opacity-75 transition-opacity"
+                className="mt-5 inline-flex items-center font-ui font-bold text-[17px] text-black-blue underline underline-offset-4 break-all hover:opacity-75 transition-opacity"
               >
                 {CONTACT_EMAIL}
               </a>
