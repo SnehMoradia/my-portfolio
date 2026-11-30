@@ -78,11 +78,33 @@ export default function ContactPage({
       setEmail('');
       setMessage('');
     } catch (err) {
-      setErrorMessage(
-        err instanceof Error
-          ? err.message
-          : 'Unable to send your message right now.',
-      );
+      if (err instanceof Error && err.message.includes('404')) {
+        const fallbackMailto = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(
+          `Portfolio Message from ${payload.name}`,
+        )}&body=${encodeURIComponent(
+          `From: ${payload.name} (${payload.email})\n\n${payload.message}`,
+        )}`;
+        setLastPayload(payload);
+        setSentResult({
+          ok: true,
+          id: 'mailto-fallback',
+          recipient: CONTACT_EMAIL,
+          delivered: false,
+          deliveryMethod: 'inbox',
+          deliveryStatus: 'saved_only',
+          note: 'Opened your default email client because the contact API is unavailable.',
+        });
+        setName('');
+        setEmail('');
+        setMessage('');
+        window.location.href = fallbackMailto;
+      } else {
+        setErrorMessage(
+          err instanceof Error
+            ? err.message
+            : 'Unable to send your message right now.',
+        );
+      }
     } finally {
       setIsSending(false);
     }
