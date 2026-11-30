@@ -200,7 +200,7 @@ export default function HomePage({
           <p className="font-sans-hero font-medium text-[32px] leading-normal text-neon-green max-[860px]:text-[24px]">
             Hey There I’m
           </p>
-          <h1 className="font-humane font-bold text-[clamp(100px,24vw,310px)] leading-[0.78] text-neon-green whitespace-nowrap tracking-[-0.01em]">
+          <h1 className="font-humane font-bold text-[clamp(64px,24vw,310px)] leading-[0.78] text-neon-green whitespace-nowrap tracking-[-0.01em]">
             SNEH MORADIA
           </h1>
           <p className="font-sans-hero font-medium text-[23.238px] leading-[1.375] text-neon-green max-w-[490px] max-[860px]:text-[18px] max-[860px]:px-4">
@@ -272,16 +272,16 @@ export default function HomePage({
           id="projects"
           aria-labelledby="projects-title"
         >
-          <div className="w-full min-h-[132px] bg-black-blue rounded-[10px] py-[33px] pr-[88.5px] pl-[45px] flex items-center justify-between gap-6 max-[1200px]:px-9 max-[1200px]:py-7">
+          <div className="w-full min-h-[132px] bg-black-blue rounded-[10px] py-[33px] pr-[88.5px] pl-[45px] flex items-center justify-between gap-6 max-[1200px]:px-9 max-[1200px]:py-7 max-[600px]:min-h-0 max-[600px]:px-5 max-[600px]:py-5 max-[600px]:gap-3">
             <h2
-              className="font-humane font-bold text-[74.522px] leading-[0.8883] text-white whitespace-nowrap"
+              className="font-humane font-bold text-[74.522px] leading-[0.8883] text-white whitespace-nowrap max-[600px]:text-[clamp(40px,12vw,60px)]"
               id="projects-title"
             >
               Recent Projects
             </h2>
             <button
               type="button"
-              className="group inline-flex items-center gap-[7px] font-ui font-bold text-[22.22px] leading-normal font-opsz-14 text-white whitespace-nowrap transition-[color,transform] duration-200 hover:text-neon-green focus-visible:outline-2 focus-visible:outline-neon-green focus-visible:outline-offset-4"
+              className="group inline-flex items-center gap-[7px] font-ui font-bold text-[22.22px] leading-normal font-opsz-14 text-white whitespace-nowrap transition-[color,transform] duration-200 hover:text-neon-green focus-visible:outline-2 focus-visible:outline-neon-green focus-visible:outline-offset-4 max-[600px]:text-[16px]"
               onClick={handleSeeAllClick}
             >
               <span>See all</span>

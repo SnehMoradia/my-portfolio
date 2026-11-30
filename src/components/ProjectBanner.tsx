@@ -55,7 +55,7 @@ export default function ProjectBanner({
       className={`relative overflow-hidden shrink-0 ${
         isLarge
           ? 'w-[812.444px] h-[457px] rounded-[10px] max-[1400px]:w-full max-[1400px]:h-auto max-[1400px]:aspect-[812.444/457]'
-          : 'w-full h-[261px]'
+          : 'w-full h-[261px] max-[600px]:h-auto max-[600px]:aspect-[430/261]'
       } ${BANNER_BG_CLASSES[project.bannerVariant]}${className ? ` ${className}` : ''}`}
     >
       <div className="absolute left-[-16.67%] top-[-24.07%] w-[133.33%] h-[148.15%] bg-[#121214] overflow-hidden isolate">

@@ -92,6 +92,7 @@ function getInitialRoute(): RouteState {
 
 function App() {
   const [isLoading, setIsLoading] = useState(true);
+  const [loadingKey, setLoadingKey] = useState(0);
   const handleLoadingComplete = useCallback(() => {
     setIsLoading(false);
   }, []);
@@ -153,6 +154,11 @@ function App() {
     sectionId?: string,
     itemId?: string,
   ) => {
+    if (targetPage !== route.page || itemId !== route.itemId) {
+      setLoadingKey((prev) => prev + 1);
+      setIsLoading(true);
+    }
+
     if (targetPage === 'project-detail') {
       if (route.page !== 'project-detail') {
         previousPageRef.current = route.page;
@@ -330,7 +336,13 @@ function App() {
 
   return (
     <>
-      {isLoading && <LoadingScreen onComplete={handleLoadingComplete} />}
+      {isLoading && (
+        <LoadingScreen
+          key={loadingKey}
+          duration={loadingKey === 0 ? 900 : 450}
+          onComplete={handleLoadingComplete}
+        />
+      )}
       {renderPage()}
     </>
   );
