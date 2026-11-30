@@ -27,7 +27,7 @@ export default function Footer({ onNavigatePage }: FooterProps) {
       />
 
       <div className="flex flex-col items-end justify-end text-right max-[860px]:items-start max-[860px]:text-left">
-        <p className="font-humane text-[111.468px] leading-[0.8794] text-white max-[1200px]:text-[84px] max-[860px]:text-[clamp(56px,14vw,88px)]">
+        <p className="font-humane tracking-[0.02em] text-[111.468px] leading-[0.92] text-white max-[1200px]:text-[84px] max-[860px]:text-[clamp(52px,13vw,84px)] max-[860px]:leading-[1]">
           <span className="font-medium text-footer-muted">Designing the</span>{' '}
           <span className="font-bold text-neon-green">extraordinary</span>
           <br />
