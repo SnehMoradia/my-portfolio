@@ -28,6 +28,13 @@ export default function LoadingScreen({ onComplete }: LoadingScreenProps) {
     const duration = 900;
     let rafId = 0;
     let fadeTimer = 0;
+    let fontsReady = !('fonts' in document);
+
+    if ('fonts' in document) {
+      void document.fonts.ready.then(() => {
+        fontsReady = true;
+      });
+    }
 
     const tick = (now: number) => {
       const elapsed = now - startTime;
@@ -36,7 +43,7 @@ export default function LoadingScreen({ onComplete }: LoadingScreenProps) {
       const eased = 1 - Math.pow(1 - ratio, 3);
       setProgress(Math.round(eased * 100));
 
-      if (ratio < 1) {
+      if (ratio < 1 || (!fontsReady && elapsed < 2500)) {
         rafId = window.requestAnimationFrame(tick);
       } else {
         setIsFading(true);
