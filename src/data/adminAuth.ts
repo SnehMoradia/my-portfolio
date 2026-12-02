@@ -1,3 +1,10 @@
+export interface StorageStatusInfo {
+  mode: 'local' | 'github' | 'readonly';
+  label: string;
+  privatePersistenceReady: boolean;
+  sessionSecretConfigured: boolean;
+}
+
 export interface AdminSession {
   username: string;
   expiresAt: number;
@@ -7,6 +14,7 @@ export interface SessionStatusResponse {
   authenticated: boolean;
   customCredentials: boolean;
   session?: AdminSession;
+  storageInfo?: StorageStatusInfo;
 }
 
 export interface LoginResult {
@@ -15,6 +23,7 @@ export interface LoginResult {
   lockedSeconds?: number;
   customCredentials?: boolean;
   session?: AdminSession;
+  storageInfo?: StorageStatusInfo;
 }
 
 export interface CredentialsUpdateResult {
@@ -22,6 +31,7 @@ export interface CredentialsUpdateResult {
   error?: string;
   customCredentials?: boolean;
   session?: AdminSession;
+  storageInfo?: StorageStatusInfo;
 }
 
 export async function fetchAdminSession(): Promise<SessionStatusResponse> {

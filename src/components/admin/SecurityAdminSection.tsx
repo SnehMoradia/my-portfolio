@@ -3,6 +3,7 @@ import {
   resetAdminCredentials,
   updateAdminCredentials,
   type AdminSession,
+  type StorageStatusInfo,
 } from '../../data/adminAuth';
 import {
   ADMIN_CARD_CLASS,
@@ -15,7 +16,12 @@ import {
 export interface SecurityAdminSectionProps {
   session: AdminSession;
   customCredentials: boolean;
-  onSessionUpdated: (session: AdminSession, customCredentials: boolean) => void;
+  storageInfo?: StorageStatusInfo | null;
+  onSessionUpdated: (
+    session: AdminSession,
+    customCredentials: boolean,
+    storageInfo?: StorageStatusInfo,
+  ) => void;
 }
 
 function getPasswordStrength(password: string): {
@@ -44,6 +50,7 @@ function getPasswordStrength(password: string): {
 export default function SecurityAdminSection({
   session,
   customCredentials,
+  storageInfo,
   onSessionUpdated,
 }: SecurityAdminSectionProps) {
   const [currentPassword, setCurrentPassword] = useState('');
@@ -78,7 +85,11 @@ export default function SecurityAdminSection({
         setErrorMessage(result.error ?? 'Failed to update credentials.');
         return;
       }
-      onSessionUpdated(result.session, Boolean(result.customCredentials));
+      onSessionUpdated(
+        result.session,
+        Boolean(result.customCredentials),
+        result.storageInfo,
+      );
       setCurrentPassword('');
       setNewPassword('');
       setConfirmPassword('');
@@ -100,7 +111,7 @@ export default function SecurityAdminSection({
         setErrorMessage(result.error ?? 'Failed to restore defaults.');
         return;
       }
-      onSessionUpdated(result.session, false);
+      onSessionUpdated(result.session, false, result.storageInfo);
       setNewUsername(result.session.username);
       setStatusMessage(
         `Restored configured default credentials (${result.session.username}).`,
@@ -257,16 +268,30 @@ export default function SecurityAdminSection({
             </span>
             <span className="font-body text-[14px] text-white">
               {customCredentials
-                ? 'Server Auth File (scrypt)'
+                ? storageInfo?.mode === 'github'
+                  ? 'Encrypted GitHub Auth (scrypt)'
+                  : 'Server Auth File (scrypt)'
                 : 'Server Env / Default'}
             </span>
           </div>
+          {storageInfo && (
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-ui text-[13px] font-bold text-grey">
+                Storage Backend
+              </span>
+              <span className="font-body text-[14px] text-white text-right">
+                {storageInfo.label}
+              </span>
+            </div>
+          )}
         </div>
 
         <p className="font-body text-[14px] leading-relaxed text-grey">
-          Authentication runs on the Node backend using signed HttpOnly session
-          cookies, salted `scrypt` password storage, and a 30-second server
-          cooldown after 5 failed attempts.
+          Authentication runs on the Node/serverless backend using signed
+          HttpOnly session cookies, salted `scrypt` password storage, and a
+          30-second cooldown after 5 failed attempts. On Vercel, CMS edits and
+          AES-256-GCM encrypted inbox/auth state persist via GitHub when
+          configured.
         </p>
 
         <div className="rounded-[10px] bg-canvas border border-white/10 p-4 flex flex-col gap-2">
@@ -274,7 +299,7 @@ export default function SecurityAdminSection({
             Environment Variables
           </p>
           <pre className="font-mono text-[12px] text-neon-green whitespace-pre-wrap break-all m-0">
-            {`VITE_ADMIN_USERNAME=sneh\nVITE_ADMIN_PASSWORD=your-password`}
+            {`VITE_ADMIN_USERNAME=sneh\nVITE_ADMIN_PASSWORD=your-password\nADMIN_SESSION_SECRET=random-64-char-hex\nGITHUB_TOKEN=github_pat_...\nGITHUB_BRANCH=cms-data`}
           </pre>
         </div>
       </div>

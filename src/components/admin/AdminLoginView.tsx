@@ -1,5 +1,9 @@
 import { useEffect, useState } from 'react';
-import { loginAdmin, type AdminSession } from '../../data/adminAuth';
+import {
+  loginAdmin,
+  type AdminSession,
+  type StorageStatusInfo,
+} from '../../data/adminAuth';
 import type { NavItem, PageId } from '../../data/portfolio';
 import Navbar from '../Navbar';
 import Footer from '../Footer';
@@ -19,7 +23,11 @@ import {
 
 export interface AdminLoginViewProps {
   className?: string;
-  onAuthenticated: (session: AdminSession, customCredentials: boolean) => void;
+  onAuthenticated: (
+    session: AdminSession,
+    customCredentials: boolean,
+    storageInfo?: StorageStatusInfo,
+  ) => void;
   onNavigatePage?: (
     page: PageId,
     sectionId?: string,
@@ -77,7 +85,11 @@ export default function AdminLoginView({
         setError(result.error ?? 'Authentication failed.');
         return;
       }
-      onAuthenticated(result.session, Boolean(result.customCredentials));
+      onAuthenticated(
+        result.session,
+        Boolean(result.customCredentials),
+        result.storageInfo,
+      );
     } catch {
       setError('Unable to reach backend authentication server.');
     } finally {
