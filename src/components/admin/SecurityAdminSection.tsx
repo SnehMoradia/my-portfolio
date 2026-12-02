@@ -11,6 +11,7 @@ import {
   ADMIN_LABEL_CLASS,
   ADMIN_PRIMARY_BTN_CLASS,
   ADMIN_SECONDARY_BTN_CLASS,
+  getPasswordStrength,
 } from './adminClasses';
 
 export interface SecurityAdminSectionProps {
@@ -22,29 +23,6 @@ export interface SecurityAdminSectionProps {
     customCredentials: boolean,
     storageInfo?: StorageStatusInfo,
   ) => void;
-}
-
-function getPasswordStrength(password: string): {
-  label: string;
-  colorClass: string;
-} {
-  if (!password) {
-    return { label: '', colorClass: '' };
-  }
-  const score = [
-    password.length >= 8,
-    /[A-Z]/.test(password) && /[a-z]/.test(password),
-    /\d/.test(password),
-    /[^A-Za-z0-9]/.test(password),
-  ].filter(Boolean).length;
-
-  if (password.length < 6 || score <= 1) {
-    return { label: 'Weak', colorClass: 'text-[#ff7b72]' };
-  }
-  if (score <= 2) {
-    return { label: 'Moderate', colorClass: 'text-[#f0c674]' };
-  }
-  return { label: 'Strong', colorClass: 'text-neon-green' };
 }
 
 export default function SecurityAdminSection({
@@ -299,7 +277,7 @@ export default function SecurityAdminSection({
             Environment Variables
           </p>
           <pre className="font-mono text-[12px] text-neon-green whitespace-pre-wrap break-all m-0">
-            {`VITE_ADMIN_USERNAME=sneh\nVITE_ADMIN_PASSWORD=your-password\nADMIN_SESSION_SECRET=random-64-char-hex\nGITHUB_TOKEN=github_pat_...\nGITHUB_BRANCH=cms-data`}
+            {`VITE_ADMIN_USERNAME=sneh\nVITE_ADMIN_PASSWORD=your-password\nADMIN_SESSION_SECRET=random-64-char-hex\nADMIN_RECOVERY_KEY=your-recovery-key\nGITHUB_TOKEN=github_pat_...\nGITHUB_BRANCH=cms-data`}
           </pre>
         </div>
       </div>

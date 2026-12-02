@@ -49,9 +49,12 @@ const MAX_FAILED_ATTEMPTS = 5;
 const LOCKOUT_MS = 30_000;
 const SHORT_SESSION_MS = 8 * 60 * 60 * 1000;
 const REMEMBER_SESSION_MS = 7 * 24 * 60 * 60 * 1000;
+const PASSWORD_RESET_TTL_MS = 15 * 60 * 1000;
+const RESET_EMAIL_COOLDOWN_MS = 30_000;
 
 let writeQueue = Promise.resolve();
 const attemptState = { count: 0, lockedUntil: 0 };
+let lastResetEmailSentAt = 0;
 
 function withWriteLock(task) {
   const next = writeQueue.then(task, task);
@@ -338,9 +341,9 @@ function parseCookies(req) {
   return result;
 }
 
-async function signSessionToken(session) {
+async function signHmacPayload(payloadObj) {
   const secret = await getSessionSecret();
-  const payload = Buffer.from(JSON.stringify(session), 'utf8').toString(
+  const payload = Buffer.from(JSON.stringify(payloadObj), 'utf8').toString(
     'base64url',
   );
   const sig = crypto
@@ -350,8 +353,8 @@ async function signSessionToken(session) {
   return `${payload}.${sig}`;
 }
 
-async function verifySessionToken(token) {
-  if (!token || !token.includes('.')) return null;
+async function verifyHmacPayload(token) {
+  if (!token || typeof token !== 'string' || !token.includes('.')) return null;
   const [payload, sig] = token.split('.');
   if (!payload || !sig) return null;
 
@@ -371,24 +374,167 @@ async function verifySessionToken(token) {
   }
 
   try {
-    const parsed = JSON.parse(
-      Buffer.from(payload, 'base64url').toString('utf8'),
-    );
-    if (
-      parsed?.username &&
-      typeof parsed.expiresAt === 'number' &&
-      parsed.expiresAt > Date.now()
-    ) {
-      return {
-        username: parsed.username,
-        expiresAt: parsed.expiresAt,
-        remember: Boolean(parsed.remember),
-      };
-    }
+    return JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
   } catch {
     return null;
   }
+}
+
+async function signSessionToken(session) {
+  return signHmacPayload(session);
+}
+
+async function verifySessionToken(token) {
+  const parsed = await verifyHmacPayload(token);
+  if (
+    parsed?.username &&
+    typeof parsed.expiresAt === 'number' &&
+    parsed.expiresAt > Date.now()
+  ) {
+    return {
+      username: parsed.username,
+      expiresAt: parsed.expiresAt,
+      remember: Boolean(parsed.remember),
+    };
+  }
   return null;
+}
+
+function getRecoveryKey() {
+  return process.env.ADMIN_RECOVERY_KEY?.trim() || '';
+}
+
+function getRecoveryEmail() {
+  return (
+    process.env.ADMIN_RECOVERY_EMAIL?.trim() || getContactRecipientEmail()
+  );
+}
+
+function maskEmailAddress(email) {
+  const atIndex = email.indexOf('@');
+  if (atIndex <= 0) return '***';
+  const local = email.slice(0, atIndex);
+  const domain = email.slice(atIndex + 1);
+  const visible = local.slice(0, Math.min(2, local.length));
+  return `${visible}***@${domain}`;
+}
+
+function canPersistCredentials() {
+  const gh = getGitHubConfig();
+  if (gh) {
+    return Boolean(getEncryptionSecret());
+  }
+  return !isServerlessEnvironment();
+}
+
+async function getCurrentAuthFingerprint() {
+  const stored = await loadAuthRecord();
+  if (stored?.username && stored?.hash) {
+    return sha256Hex(`custom:${stored.username}:${stored.hash}`);
+  }
+  const defaults = await getDefaultCredentialsConfig();
+  return sha256Hex(`default:${defaults.username}:${defaults.sha256}`);
+}
+
+async function getCurrentConfiguredUsername() {
+  const stored = await loadAuthRecord();
+  if (stored?.username) return stored.username;
+  const defaults = await getDefaultCredentialsConfig();
+  return defaults.username;
+}
+
+function checkAuthLockout(res) {
+  const remainingLockMs = attemptState.lockedUntil - Date.now();
+  if (remainingLockMs > 0) {
+    const lockedSeconds = Math.ceil(remainingLockMs / 1000);
+    sendJson(res, 429, {
+      ok: false,
+      lockedSeconds,
+      error: `Too many failed attempts. Try again in ${lockedSeconds}s.`,
+    });
+    return true;
+  }
+  return false;
+}
+
+function recordFailedAuthAttempt(res, failurePrefix) {
+  attemptState.count += 1;
+  if (attemptState.count >= MAX_FAILED_ATTEMPTS) {
+    attemptState.count = 0;
+    attemptState.lockedUntil = Date.now() + LOCKOUT_MS;
+    const secs = Math.ceil(LOCKOUT_MS / 1000);
+    sendJson(res, 429, {
+      ok: false,
+      lockedSeconds: secs,
+      error: `Too many failed attempts. Try again in ${secs}s.`,
+    });
+    return;
+  }
+  const left = MAX_FAILED_ATTEMPTS - attemptState.count;
+  sendJson(res, 401, {
+    ok: false,
+    error: `${failurePrefix} (${left} ${
+      left === 1 ? 'attempt' : 'attempts'
+    } remaining).`,
+  });
+}
+
+function clearAuthAttempts() {
+  attemptState.count = 0;
+  attemptState.lockedUntil = 0;
+}
+
+async function issueAuthenticatedSession(
+  res,
+  req,
+  { username, remember, customCredentials },
+) {
+  const ttlMs = remember ? REMEMBER_SESSION_MS : SHORT_SESSION_MS;
+  const session = {
+    username,
+    expiresAt: Date.now() + ttlMs,
+    remember,
+  };
+  const token = await signSessionToken(session);
+  const cookieHeader = buildCookieHeader(
+    token,
+    remember ? Math.floor(ttlMs / 1000) : undefined,
+    req,
+  );
+  sendJson(
+    res,
+    200,
+    {
+      ok: true,
+      customCredentials,
+      session: { username: session.username, expiresAt: session.expiresAt },
+      storageInfo: getStorageInfo(),
+    },
+    { 'Set-Cookie': cookieHeader },
+  );
+}
+
+async function deliverPasswordResetEmail({ code, recipient, expiresMinutes }) {
+  const smtp = getSmtpConfig();
+  if (!smtp) {
+    throw new StorageError(
+      503,
+      'Gmail SMTP is not configured. Set SMTP_USER and SMTP_PASS in environment variables, or use a Recovery Key.',
+    );
+  }
+  const transporter = nodemailer.createTransport(smtp);
+  await transporter.sendMail({
+    from: `"Portfolio Admin Security" <${smtp.auth.user}>`,
+    to: recipient,
+    subject: 'Admin Panel Password Reset Code',
+    text: `Your Portfolio Admin password reset code is: ${code}\n\nThis code expires in ${expiresMinutes} minutes and can only be used once. If you did not request this, you can safely ignore this email.`,
+    html: `<div style="font-family:sans-serif;line-height:1.6;color:#161b22;">
+      <h2>Admin Password Reset Code</h2>
+      <p>Use the verification code below to reset your Portfolio Admin password:</p>
+      <p style="font-size:28px;font-weight:700;letter-spacing:6px;background:#0d1117;color:#d5ff3f;display:inline-block;padding:12px 20px;border-radius:8px;margin:8px 0;">${escapeHtml(code)}</p>
+      <p>This code expires in <strong>${expiresMinutes} minutes</strong> and becomes invalid as soon as your password is updated.</p>
+    </div>`,
+  });
 }
 
 async function getSessionFromRequest(req) {
@@ -943,17 +1089,18 @@ export async function handlePortfolioApi(req, res) {
       return true;
     }
 
+    if (pathname === '/api/auth/recovery-status' && method === 'GET') {
+      sendJson(res, 200, {
+        emailResetAvailable: Boolean(getSmtpConfig()),
+        recoveryKeyAvailable: Boolean(getRecoveryKey()),
+        persistenceReady: canPersistCredentials(),
+        maskedEmail: maskEmailAddress(getRecoveryEmail()),
+      });
+      return true;
+    }
+
     if (pathname === '/api/auth/login' && method === 'POST') {
-      const remainingLockMs = attemptState.lockedUntil - Date.now();
-      if (remainingLockMs > 0) {
-        const lockedSeconds = Math.ceil(remainingLockMs / 1000);
-        sendJson(res, 429, {
-          ok: false,
-          lockedSeconds,
-          error: `Too many failed attempts. Try again in ${lockedSeconds}s.`,
-        });
-        return true;
-      }
+      if (checkAuthLockout(res)) return true;
 
       const body = await readJsonBody(req);
       const username = typeof body.username === 'string' ? body.username : '';
@@ -962,54 +1109,16 @@ export async function handlePortfolioApi(req, res) {
 
       const check = await verifyConfiguredCredentials(username, password);
       if (!check.ok) {
-        attemptState.count += 1;
-        if (attemptState.count >= MAX_FAILED_ATTEMPTS) {
-          attemptState.count = 0;
-          attemptState.lockedUntil = Date.now() + LOCKOUT_MS;
-          const secs = Math.ceil(LOCKOUT_MS / 1000);
-          sendJson(res, 429, {
-            ok: false,
-            lockedSeconds: secs,
-            error: `Too many failed attempts. Try again in ${secs}s.`,
-          });
-          return true;
-        }
-        const left = MAX_FAILED_ATTEMPTS - attemptState.count;
-        sendJson(res, 401, {
-          ok: false,
-          error: `Invalid username or password (${left} ${
-            left === 1 ? 'attempt' : 'attempts'
-          } remaining).`,
-        });
+        recordFailedAuthAttempt(res, 'Invalid username or password');
         return true;
       }
 
-      attemptState.count = 0;
-      attemptState.lockedUntil = 0;
-
-      const ttlMs = remember ? REMEMBER_SESSION_MS : SHORT_SESSION_MS;
-      const session = {
+      clearAuthAttempts();
+      await issueAuthenticatedSession(res, req, {
         username: check.username,
-        expiresAt: Date.now() + ttlMs,
         remember,
-      };
-      const token = await signSessionToken(session);
-      const cookieHeader = buildCookieHeader(
-        token,
-        remember ? Math.floor(ttlMs / 1000) : undefined,
-        req,
-      );
-      sendJson(
-        res,
-        200,
-        {
-          ok: true,
-          customCredentials: check.isCustom,
-          session: { username: session.username, expiresAt: session.expiresAt },
-          storageInfo: getStorageInfo(),
-        },
-        { 'Set-Cookie': cookieHeader },
-      );
+        customCredentials: check.isCustom,
+      });
       return true;
     }
 
@@ -1020,6 +1129,246 @@ export async function handlePortfolioApi(req, res) {
         { ok: true },
         { 'Set-Cookie': buildCookieHeader('', 0, req) },
       );
+      return true;
+    }
+
+    if (pathname === '/api/auth/change-password' && method === 'POST') {
+      if (checkAuthLockout(res)) return true;
+
+      const body = await readJsonBody(req);
+      const username =
+        typeof body.username === 'string' ? body.username.trim() : '';
+      const currentPassword =
+        typeof body.currentPassword === 'string' ? body.currentPassword : '';
+      const newUsernameInput =
+        typeof body.newUsername === 'string' ? body.newUsername.trim() : '';
+      const newPassword =
+        typeof body.newPassword === 'string' ? body.newPassword : '';
+      const remember = Boolean(body.remember);
+
+      if (!username || !currentPassword) {
+        sendJson(res, 400, {
+          ok: false,
+          error: 'Current username and password are required.',
+        });
+        return true;
+      }
+
+      const verifyCurrent = await verifyConfiguredCredentials(
+        username,
+        currentPassword,
+      );
+      if (!verifyCurrent.ok) {
+        recordFailedAuthAttempt(res, 'Current username or password is incorrect');
+        return true;
+      }
+
+      const resolvedUsername = newUsernameInput || verifyCurrent.username;
+      if (resolvedUsername.length < 2) {
+        sendJson(res, 400, {
+          ok: false,
+          error: 'Username must be at least 2 characters long.',
+        });
+        return true;
+      }
+
+      if (newPassword.length < 6) {
+        sendJson(res, 400, {
+          ok: false,
+          error: 'New password must be at least 6 characters long.',
+        });
+        return true;
+      }
+
+      clearAuthAttempts();
+      const { salt, hash } = scryptHash(newPassword);
+      await saveAuthRecord({
+        username: resolvedUsername,
+        salt,
+        hash,
+      });
+
+      await issueAuthenticatedSession(res, req, {
+        username: resolvedUsername,
+        remember,
+        customCredentials: true,
+      });
+      return true;
+    }
+
+    if (pathname === '/api/auth/forgot-password/request' && method === 'POST') {
+      if (!getSmtpConfig()) {
+        sendJson(res, 503, {
+          ok: false,
+          error:
+            'Gmail SMTP is not configured. Add SMTP_USER and SMTP_PASS in environment variables, or reset using a Recovery Key.',
+        });
+        return true;
+      }
+
+      if (!canPersistCredentials()) {
+        throw createMissingStorageError(
+          'Cannot save reset password because persistent storage is not configured. Set GITHUB_TOKEN and ADMIN_SESSION_SECRET in Vercel Environment Variables.',
+        );
+      }
+
+      const now = Date.now();
+      const remainingCooldownMs =
+        lastResetEmailSentAt + RESET_EMAIL_COOLDOWN_MS - now;
+      if (remainingCooldownMs > 0) {
+        const waitSeconds = Math.ceil(remainingCooldownMs / 1000);
+        sendJson(res, 429, {
+          ok: false,
+          error: `Please wait ${waitSeconds}s before requesting another reset code.`,
+        });
+        return true;
+      }
+
+      const code = String(crypto.randomInt(100000, 1000000));
+      const salt = crypto.randomBytes(16).toString('hex');
+      const authFingerprint = await getCurrentAuthFingerprint();
+      const challengeToken = await signHmacPayload({
+        purpose: 'password-reset',
+        salt,
+        codeHash: sha256Hex(`${code}:${salt}`),
+        authFingerprint,
+        expiresAt: now + PASSWORD_RESET_TTL_MS,
+      });
+
+      const recipient = getRecoveryEmail();
+      await deliverPasswordResetEmail({
+        code,
+        recipient,
+        expiresMinutes: Math.round(PASSWORD_RESET_TTL_MS / 60_000),
+      });
+      lastResetEmailSentAt = Date.now();
+
+      sendJson(res, 200, {
+        ok: true,
+        challengeToken,
+        expiresInMinutes: Math.round(PASSWORD_RESET_TTL_MS / 60_000),
+        maskedEmail: maskEmailAddress(recipient),
+      });
+      return true;
+    }
+
+    if (pathname === '/api/auth/forgot-password/verify' && method === 'POST') {
+      if (checkAuthLockout(res)) return true;
+
+      const body = await readJsonBody(req);
+      const methodType =
+        body.method === 'recovery_key' ? 'recovery_key' : 'email';
+      const newUsernameInput =
+        typeof body.newUsername === 'string' ? body.newUsername.trim() : '';
+      const newPassword =
+        typeof body.newPassword === 'string' ? body.newPassword : '';
+      const remember = Boolean(body.remember);
+
+      if (newUsernameInput && newUsernameInput.length < 2) {
+        sendJson(res, 400, {
+          ok: false,
+          error: 'Username must be at least 2 characters long.',
+        });
+        return true;
+      }
+
+      if (newPassword.length < 6) {
+        sendJson(res, 400, {
+          ok: false,
+          error: 'New password must be at least 6 characters long.',
+        });
+        return true;
+      }
+
+      if (!canPersistCredentials()) {
+        throw createMissingStorageError(
+          'Cannot save reset password because persistent storage is not configured. Set GITHUB_TOKEN and ADMIN_SESSION_SECRET in Vercel Environment Variables.',
+        );
+      }
+
+      if (methodType === 'recovery_key') {
+        const configuredKey = getRecoveryKey();
+        if (!configuredKey) {
+          sendJson(res, 503, {
+            ok: false,
+            error:
+              'ADMIN_RECOVERY_KEY is not configured on the server. Add it in Vercel Environment Variables or .env.local.',
+          });
+          return true;
+        }
+        const providedKey =
+          typeof body.recoveryKey === 'string' ? body.recoveryKey.trim() : '';
+        if (
+          !providedKey ||
+          !timingSafeEqualHex(
+            sha256Hex(providedKey),
+            sha256Hex(configuredKey),
+          )
+        ) {
+          recordFailedAuthAttempt(res, 'Invalid recovery key');
+          return true;
+        }
+      } else {
+        const challengeToken =
+          typeof body.challengeToken === 'string' ? body.challengeToken : '';
+        const code = typeof body.code === 'string' ? body.code.trim() : '';
+        const challenge = await verifyHmacPayload(challengeToken);
+
+        if (
+          !challenge ||
+          challenge.purpose !== 'password-reset' ||
+          typeof challenge.expiresAt !== 'number' ||
+          typeof challenge.salt !== 'string' ||
+          typeof challenge.codeHash !== 'string' ||
+          typeof challenge.authFingerprint !== 'string'
+        ) {
+          sendJson(res, 400, {
+            ok: false,
+            error: 'Reset session is missing or invalid. Request a new code.',
+          });
+          return true;
+        }
+
+        if (challenge.expiresAt <= Date.now()) {
+          sendJson(res, 400, {
+            ok: false,
+            error: 'Verification code has expired. Request a new code.',
+          });
+          return true;
+        }
+
+        const currentFingerprint = await getCurrentAuthFingerprint();
+        if (challenge.authFingerprint !== currentFingerprint) {
+          sendJson(res, 400, {
+            ok: false,
+            error:
+              'This reset code has already been used or invalidated. Request a new code.',
+          });
+          return true;
+        }
+
+        const candidateHash = sha256Hex(`${code}:${challenge.salt}`);
+        if (!code || !timingSafeEqualHex(candidateHash, challenge.codeHash)) {
+          recordFailedAuthAttempt(res, 'Invalid verification code');
+          return true;
+        }
+      }
+
+      clearAuthAttempts();
+      const targetUsername =
+        newUsernameInput || (await getCurrentConfiguredUsername());
+      const { salt, hash } = scryptHash(newPassword);
+      await saveAuthRecord({
+        username: targetUsername,
+        salt,
+        hash,
+      });
+
+      await issueAuthenticatedSession(res, req, {
+        username: targetUsername,
+        remember,
+        customCredentials: true,
+      });
       return true;
     }
 
@@ -1070,32 +1419,11 @@ export async function handlePortfolioApi(req, res) {
         hash,
       });
 
-      const ttlMs = session.remember ? REMEMBER_SESSION_MS : SHORT_SESSION_MS;
-      const nextSession = {
+      await issueAuthenticatedSession(res, req, {
         username: newUsername,
-        expiresAt: Date.now() + ttlMs,
         remember: session.remember,
-      };
-      const token = await signSessionToken(nextSession);
-      const cookieHeader = buildCookieHeader(
-        token,
-        session.remember ? Math.floor(ttlMs / 1000) : undefined,
-        req,
-      );
-      sendJson(
-        res,
-        200,
-        {
-          ok: true,
-          customCredentials: true,
-          session: {
-            username: nextSession.username,
-            expiresAt: nextSession.expiresAt,
-          },
-          storageInfo: getStorageInfo(),
-        },
-        { 'Set-Cookie': cookieHeader },
-      );
+        customCredentials: true,
+      });
       return true;
     }
 
@@ -1106,32 +1434,11 @@ export async function handlePortfolioApi(req, res) {
       await deleteAuthRecord();
 
       const defaults = await getDefaultCredentialsConfig();
-      const ttlMs = session.remember ? REMEMBER_SESSION_MS : SHORT_SESSION_MS;
-      const nextSession = {
+      await issueAuthenticatedSession(res, req, {
         username: defaults.username,
-        expiresAt: Date.now() + ttlMs,
         remember: session.remember,
-      };
-      const token = await signSessionToken(nextSession);
-      const cookieHeader = buildCookieHeader(
-        token,
-        session.remember ? Math.floor(ttlMs / 1000) : undefined,
-        req,
-      );
-      sendJson(
-        res,
-        200,
-        {
-          ok: true,
-          customCredentials: false,
-          session: {
-            username: nextSession.username,
-            expiresAt: nextSession.expiresAt,
-          },
-          storageInfo: getStorageInfo(),
-        },
-        { 'Set-Cookie': cookieHeader },
-      );
+        customCredentials: false,
+      });
       return true;
     }
 

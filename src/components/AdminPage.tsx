@@ -283,7 +283,7 @@ export default function AdminPage({
                     : 'bg-dark-blue text-white hover:text-neon-green'
                 }`}
               >
-                Security
+                Password &amp; Security
               </button>
             </div>
 

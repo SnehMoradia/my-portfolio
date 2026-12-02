@@ -21,3 +21,26 @@ export const HUE_PRESETS = [
   '#ff5c00',
   '#7c3aed',
 ];
+
+export function getPasswordStrength(password: string): {
+  label: string;
+  colorClass: string;
+} {
+  if (!password) {
+    return { label: '', colorClass: '' };
+  }
+  const score = [
+    password.length >= 8,
+    /[A-Z]/.test(password) && /[a-z]/.test(password),
+    /\d/.test(password),
+    /[^A-Za-z0-9]/.test(password),
+  ].filter(Boolean).length;
+
+  if (password.length < 6 || score <= 1) {
+    return { label: 'Weak', colorClass: 'text-[#ff7b72]' };
+  }
+  if (score <= 2) {
+    return { label: 'Moderate', colorClass: 'text-[#f0c674]' };
+  }
+  return { label: 'Strong', colorClass: 'text-neon-green' };
+}
