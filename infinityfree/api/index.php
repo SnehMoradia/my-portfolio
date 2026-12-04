@@ -1389,6 +1389,7 @@ function buildPortfolioChatSystemPrompt(array $db, $context): string
         'Sneh Moradia is a Frontend Developer & UI Architect (Software Engineer) at Acquaint Softtech in Ahmedabad, Gujarat, India.',
         'Core skills: React, TypeScript, Tailwind CSS, JavaScript, HTML5, CSS3, GSAP, Node.js, Express, PHP, WordPress, Material UI, Python, C++, Qt/QML, Figma, UI Architecture.',
         'Public contact email: ' . getContactRecipientEmail() . ' | GitHub: https://github.com/SnehMoradia | LinkedIn: https://www.linkedin.com/in/sneh-moradia-40a962268/',
+        'Indicative project estimation benchmarks (always note estimates are indicative and confirmed after discovery): Landing Page $400-$850 (1-2 wks), Multi-page Portfolio/Business Site $800-$1,800 (2-4 wks), WordPress/PHP CMS $700-$1,600 (2-4 wks), React/SaaS Web App $1,800-$4,200 (4-8 wks), Full-Stack/E-Commerce $2,500-$6,000+ (6-10 wks), UI System/Tailwind Plugin $600-$1,500 (1.5-3 wks). Add-ons: Figma UI +$250-$550, GSAP motion +$200-$450, Auth/CMS +$350-$800, Backend API/DB +$450-$1,100, Payments +$300-$700, AI Chatbot +$350-$750.',
         '',
         'Portfolio Projects:',
         count($projectLines) > 0 ? implode("\n", $projectLines) : '(None)',

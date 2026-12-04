@@ -28,7 +28,9 @@ import {
   apiSendContactMessage,
   type ContactSendResponse,
 } from '../data/portfolioStore';
+import { formatEstimateSummaryText } from '../data/projectEstimator';
 import ChatbotMascot from './ChatbotMascot';
+import InlineProjectEstimator from './InlineProjectEstimator';
 
 const CHAT_STORAGE_KEY = 'sneh_portfolio_chat_v1';
 const MAX_STORED_MESSAGES = 40;
@@ -244,15 +246,17 @@ function RichChatText({ text, isUser }: { text: string; isUser: boolean }) {
 }
 
 function InlineChatContactForm({
+  initialMessage = '',
   onSent,
   onCancel,
 }: {
+  initialMessage?: string;
   onSent: (senderName: string, response: ContactSendResponse) => void;
   onCancel: () => void;
 }) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
-  const [message, setMessage] = useState('');
+  const [message, setMessage] = useState(initialMessage);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -377,6 +381,7 @@ export default function Chatbot({
   );
 
   const [isOpen, setIsOpen] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>(() =>
     loadStoredMessages(chatContext),
   );
@@ -410,7 +415,11 @@ export default function Chatbot({
 
     const handleKeyDown = (event: globalThis.KeyboardEvent) => {
       if (event.key === 'Escape') {
-        setIsOpen(false);
+        if (isFullscreen) {
+          setIsFullscreen(false);
+        } else {
+          setIsOpen(false);
+        }
       }
     };
 
@@ -419,7 +428,16 @@ export default function Chatbot({
       window.clearTimeout(focusTimer);
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [isOpen]);
+  }, [isOpen, isFullscreen]);
+
+  useEffect(() => {
+    if (!isOpen || !isFullscreen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [isOpen, isFullscreen]);
 
   const navigateFromChat = (
     page: PageId,
@@ -427,7 +445,8 @@ export default function Chatbot({
     itemId?: string,
   ) => {
     onNavigatePage?.(page, sectionId, itemId);
-    if (window.innerWidth < 640) {
+    if (isFullscreen || window.innerWidth < 640) {
+      setIsFullscreen(false);
       setIsOpen(false);
     }
   };
@@ -474,6 +493,15 @@ export default function Chatbot({
       setMessages((prev) =>
         prev.map((m) =>
           m.id === msgId ? { ...m, showContactForm: true } : m,
+        ),
+      );
+      return;
+    }
+
+    if (action.type === 'open_estimator') {
+      setMessages((prev) =>
+        prev.map((m) =>
+          m.id === msgId ? { ...m, showEstimator: true } : m,
         ),
       );
       return;
@@ -527,6 +555,8 @@ export default function Chatbot({
         actions: reply.actions,
         suggestions: reply.suggestions,
         showContactForm: reply.showContactForm,
+        showEstimator: reply.showEstimator,
+        estimateConfig: reply.estimateConfig,
       };
 
       setMessages((prev) => [...prev, botMsg]);
@@ -675,76 +705,135 @@ export default function Chatbot({
   };
 
   return (
-    <div className="fixed bottom-5 right-5 z-40 flex flex-col items-end max-[640px]:bottom-3.5 max-[640px]:right-3.5">
+    <div
+      className={
+        isOpen && isFullscreen
+          ? 'fixed inset-0 z-50 flex flex-col'
+          : 'fixed bottom-5 right-5 z-40 flex flex-col items-end max-[640px]:bottom-3.5 max-[640px]:right-3.5'
+      }
+    >
       {isOpen ? (
         <section
           role="dialog"
-          aria-modal="false"
+          aria-modal={isFullscreen}
           aria-labelledby={dialogTitleId}
-          className="animate-[chatbot-pop-in_0.34s_cubic-bezier(0.22,1,0.36,1)] motion-reduce:animate-none origin-bottom-right w-[min(400px,calc(100vw-32px))] max-h-[min(560px,calc(100dvh-40px))] bg-black-blue border border-white/14 rounded-[18px] shadow-[0_24px_64px_rgba(0,0,0,0.75)] flex flex-col overflow-hidden max-[520px]:fixed max-[520px]:inset-x-3 max-[520px]:bottom-3 max-[520px]:w-auto max-[520px]:max-h-[min(82dvh,580px)]"
+          className={`flex flex-col overflow-hidden bg-black-blue ${
+            isFullscreen
+              ? 'w-full h-dvh rounded-none border-0'
+              : 'animate-[chatbot-pop-in_0.34s_cubic-bezier(0.22,1,0.36,1)] motion-reduce:animate-none origin-bottom-right w-[min(400px,calc(100vw-32px))] max-h-[min(560px,calc(100dvh-40px))] border border-white/14 rounded-[18px] shadow-[0_24px_64px_rgba(0,0,0,0.75)] max-[520px]:fixed max-[520px]:inset-x-3 max-[520px]:bottom-3 max-[520px]:w-auto max-[520px]:max-h-[min(82dvh,580px)]'
+          }`}
         >
-          <header className="px-4 py-3 bg-[#12161d] border-b border-white/10 flex items-center justify-between gap-3 shrink-0">
-            <div className="group flex items-center gap-2.5 min-w-0">
-              <ChatbotMascot
-                size="header"
-                winking={isTyping}
-                trackCursor={false}
-                className="shrink-0"
-              />
-              <div className="min-w-0 text-left">
-                <h2
-                  id={dialogTitleId}
-                  className="m-0 font-ui font-bold text-[15px] leading-tight text-white truncate"
-                >
-                  Sneh’s Portfolio AI
-                </h2>
-                <p className="m-0 mt-0.5 flex items-center gap-1.5 font-ui text-[11.5px] font-medium text-grey">
-                  <span
-                    className="inline-block w-2 h-2 rounded-full bg-neon-green"
-                    aria-hidden="true"
-                  />
-                  <span>
-                    {isTyping
-                      ? 'Thinking...'
-                      : aiPowered
-                        ? 'AI Assistant · Online'
-                        : 'Portfolio Guide · Online'}
-                  </span>
-                </p>
+          <header className="px-4 py-3 bg-[#12161d] border-b border-white/10 shrink-0">
+            <div
+              className={`flex items-center justify-between gap-3 ${
+                isFullscreen ? 'w-full max-w-[880px] mx-auto' : 'w-full'
+              }`}
+            >
+              <div className="group flex items-center gap-2.5 min-w-0">
+                <ChatbotMascot
+                  size="header"
+                  winking={isTyping}
+                  trackCursor={false}
+                  className="shrink-0"
+                />
+                <div className="min-w-0 text-left">
+                  <h2
+                    id={dialogTitleId}
+                    className="m-0 font-ui font-bold text-[15px] leading-tight text-white truncate"
+                  >
+                    Sneh’s Portfolio AI
+                  </h2>
+                  <p className="m-0 mt-0.5 flex items-center gap-1.5 font-ui text-[11.5px] font-medium text-grey">
+                    <span
+                      className="inline-block w-2 h-2 rounded-full bg-neon-green"
+                      aria-hidden="true"
+                    />
+                    <span>
+                      {isTyping
+                        ? 'Thinking...'
+                        : aiPowered
+                          ? 'AI Assistant · Online'
+                          : 'Portfolio Guide · Online'}
+                    </span>
+                  </p>
+                </div>
               </div>
-            </div>
 
-            <div className="flex items-center gap-1.5 shrink-0">
-              <button
-                type="button"
-                onClick={handleResetChat}
-                title="Reset conversation"
-                aria-label="Reset conversation"
-                className="w-8 h-8 rounded-[8px] bg-dark-blue text-grey hover:text-neon-green inline-flex items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-neon-green focus-visible:outline-offset-2"
-              >
-                <svg
-                  viewBox="0 0 20 20"
-                  fill="none"
-                  className="w-4 h-4"
-                  aria-hidden="true"
+              <div className="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setIsFullscreen((prev) => !prev)}
+                  title={isFullscreen ? 'Exit full screen' : 'Full screen'}
+                  aria-label={isFullscreen ? 'Exit full screen' : 'Enter full screen'}
+                  aria-pressed={isFullscreen}
+                  className="w-8 h-8 rounded-[8px] bg-dark-blue text-grey hover:text-neon-green inline-flex items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-neon-green focus-visible:outline-offset-2"
                 >
-                  <path
-                    d="M4.5 8.5A6 6 0 0 1 15.1 6.2M15.5 3.5v3.2h-3.2M15.5 11.5a6 6 0 0 1-10.6 2.3M4.5 16.5v-3.2h3.2"
-                    stroke="currentColor"
-                    strokeWidth="1.7"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              </button>
-              <button
-                type="button"
-                onClick={() => setIsOpen(false)}
-                aria-label="Close chatbot"
-                className="w-8 h-8 rounded-[8px] bg-dark-blue text-white text-[18px] leading-none hover:text-neon-green inline-flex items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-neon-green focus-visible:outline-offset-2"
-              >
-                ×
-              </button>
+                  {isFullscreen ? (
+                    <svg
+                      viewBox="0 0 20 20"
+                      fill="none"
+                      className="w-4 h-4"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M8 3.5v4.5H3.5M12 16.5V12h4.5M16.5 8H12V3.5M3.5 12H8v4.5"
+                        stroke="currentColor"
+                        strokeWidth="1.7"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  ) : (
+                    <svg
+                      viewBox="0 0 20 20"
+                      fill="none"
+                      className="w-4 h-4"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M3.5 7.5V3.5h4M16.5 12.5v4h-4M12.5 3.5h4v4M7.5 16.5h-4v-4"
+                        stroke="currentColor"
+                        strokeWidth="1.7"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleResetChat}
+                  title="Reset conversation"
+                  aria-label="Reset conversation"
+                  className="w-8 h-8 rounded-[8px] bg-dark-blue text-grey hover:text-neon-green inline-flex items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-neon-green focus-visible:outline-offset-2"
+                >
+                  <svg
+                    viewBox="0 0 20 20"
+                    fill="none"
+                    className="w-4 h-4"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M4.5 8.5A6 6 0 0 1 15.1 6.2M15.5 3.5v3.2h-3.2M15.5 11.5a6 6 0 0 1-10.6 2.3M4.5 16.5v-3.2h3.2"
+                      stroke="currentColor"
+                      strokeWidth="1.7"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsFullscreen(false);
+                    setIsOpen(false);
+                  }}
+                  aria-label="Close chatbot"
+                  className="w-8 h-8 rounded-[8px] bg-dark-blue text-white text-[18px] leading-none hover:text-neon-green inline-flex items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-neon-green focus-visible:outline-offset-2"
+                >
+                  ×
+                </button>
+              </div>
             </div>
           </header>
 
@@ -753,160 +842,209 @@ export default function Chatbot({
             role="log"
             aria-live="polite"
             aria-label="Chat messages"
-            className="chat-scrollbar flex-1 min-h-0 overflow-y-auto px-4 py-4 flex flex-col gap-3.5 bg-canvas/70"
+            className="chat-scrollbar flex-1 min-h-0 overflow-y-auto px-4 py-4 bg-canvas/70"
           >
-            {messages.map((msg) => {
-              const isUser = msg.role === 'user';
-              return (
-                <div
-                  key={msg.id}
-                  className={`flex flex-col gap-2 ${
-                    isUser ? 'items-end' : 'items-start'
-                  }`}
-                >
+            <div
+              className={`flex flex-col gap-3.5 ${
+                isFullscreen ? 'w-full max-w-[880px] mx-auto py-2' : 'w-full'
+              }`}
+            >
+              {messages.map((msg) => {
+                const isUser = msg.role === 'user';
+                return (
                   <div
-                    className={`max-w-[88%] rounded-[14px] px-3.5 py-2.5 text-left ${
-                      isUser
-                        ? 'bg-neon-green text-black-blue rounded-br-[4px] font-semibold'
-                        : 'bg-[#1c222e] text-[#e6edf3] border border-white/10 rounded-bl-[4px]'
+                    key={msg.id}
+                    className={`flex flex-col gap-2 ${
+                      isUser ? 'items-end' : 'items-start'
                     }`}
                   >
-                    <RichChatText text={msg.text} isUser={isUser} />
+                    <div
+                      className={`${
+                        msg.showEstimator || msg.showContactForm
+                          ? isFullscreen
+                            ? 'max-w-[660px] w-full'
+                            : 'max-w-full w-full'
+                          : isFullscreen
+                            ? 'max-w-[78%]'
+                            : 'max-w-[88%]'
+                      } rounded-[14px] px-3.5 py-2.5 text-left ${
+                        isUser
+                          ? 'bg-neon-green text-black-blue rounded-br-[4px] font-semibold'
+                          : 'bg-[#1c222e] text-[#e6edf3] border border-white/10 rounded-bl-[4px]'
+                      }`}
+                    >
+                      <RichChatText text={msg.text} isUser={isUser} />
 
-                    {!isUser && msg.cards && msg.cards.length > 0 && (
-                      <div className="mt-2.5 flex flex-col gap-2">
-                        {msg.cards.map(renderCard)}
-                      </div>
-                    )}
+                      {!isUser && msg.showEstimator && (
+                        <InlineProjectEstimator
+                          initialConfig={msg.estimateConfig}
+                          onSendScope={(estimate) => {
+                            const summaryText = formatEstimateSummaryText(estimate);
+                            setMessages((prev) => [
+                              ...prev,
+                              {
+                                id: `bot-${Date.now()}`,
+                                role: 'assistant',
+                                createdAt: Date.now(),
+                                text:
+                                  `Great — I’ve pre-filled your **${estimate.typeSpec.label}** scope (**${estimate.budgetRangeLabel}**, **${estimate.timelineLabel}**). Add your name and email below to send it directly to Sneh:`,
+                                showContactForm: true,
+                                prefillContactMessage: summaryText,
+                                suggestions: ['Explore projects', 'Download resume'],
+                              },
+                            ]);
+                          }}
+                        />
+                      )}
 
-                    {!isUser && msg.actions && msg.actions.length > 0 && (
-                      <div className="mt-2.5 flex flex-wrap gap-1.5">
-                        {msg.actions.map((action, idx) => (
-                          <button
-                            key={`${msg.id}-act-${idx}`}
-                            type="button"
-                            onClick={() => handleActionClick(msg.id, action)}
-                            className="rounded-full bg-dark-blue border border-neon-green/35 px-3 py-1 font-ui font-bold text-[12px] text-neon-green hover:bg-neon-green hover:text-black-blue transition-colors focus-visible:outline-2 focus-visible:outline-neon-green focus-visible:outline-offset-2"
-                          >
-                            {action.label}
-                          </button>
-                        ))}
-                      </div>
-                    )}
+                      {!isUser && msg.cards && msg.cards.length > 0 && (
+                        <div
+                          className={`mt-2.5 grid gap-2 ${
+                            isFullscreen && msg.cards.length > 1
+                              ? 'grid-cols-2 max-[640px]:grid-cols-1'
+                              : 'grid-cols-1'
+                          }`}
+                        >
+                          {msg.cards.map(renderCard)}
+                        </div>
+                      )}
 
-                    {!isUser && msg.showContactForm && (
-                      <InlineChatContactForm
-                        onCancel={() => {
-                          setMessages((prev) =>
-                            prev.map((m) =>
-                              m.id === msg.id
-                                ? { ...m, showContactForm: false }
-                                : m,
-                            ),
-                          );
-                        }}
-                        onSent={(senderName, response) => {
-                          setMessages((prev) => [
-                            ...prev.map((m) =>
-                              m.id === msg.id
-                                ? { ...m, showContactForm: false }
-                                : m,
-                            ),
-                            {
-                              id: `bot-${Date.now()}`,
-                              role: 'assistant',
-                              createdAt: Date.now(),
-                              text:
-                                `Thanks, **${senderName}**! Your message to **${response.recipient}** has been recorded.\n\n` +
-                                `${response.note}`,
-                              suggestions: [
-                                'Explore projects',
-                                'Download resume',
-                                'Read blog articles',
-                              ],
-                            },
-                          ]);
-                        }}
-                      />
-                    )}
+                      {!isUser && msg.actions && msg.actions.length > 0 && (
+                        <div className="mt-2.5 flex flex-wrap gap-1.5">
+                          {msg.actions.map((action, idx) => (
+                            <button
+                              key={`${msg.id}-act-${idx}`}
+                              type="button"
+                              onClick={() => handleActionClick(msg.id, action)}
+                              className="rounded-full bg-dark-blue border border-neon-green/35 px-3 py-1 font-ui font-bold text-[12px] text-neon-green hover:bg-neon-green hover:text-black-blue transition-colors focus-visible:outline-2 focus-visible:outline-neon-green focus-visible:outline-offset-2"
+                            >
+                              {action.label}
+                            </button>
+                          ))}
+                        </div>
+                      )}
+
+                      {!isUser && msg.showContactForm && (
+                        <InlineChatContactForm
+                          initialMessage={msg.prefillContactMessage}
+                          onCancel={() => {
+                            setMessages((prev) =>
+                              prev.map((m) =>
+                                m.id === msg.id
+                                  ? { ...m, showContactForm: false }
+                                  : m,
+                              ),
+                            );
+                          }}
+                          onSent={(senderName, response) => {
+                            setMessages((prev) => [
+                              ...prev.map((m) =>
+                                m.id === msg.id
+                                  ? { ...m, showContactForm: false }
+                                  : m,
+                              ),
+                              {
+                                id: `bot-${Date.now()}`,
+                                role: 'assistant',
+                                createdAt: Date.now(),
+                                text:
+                                  `Thanks, **${senderName}**! Your message to **${response.recipient}** has been recorded.\n\n` +
+                                  `${response.note}`,
+                                suggestions: [
+                                  'Explore projects',
+                                  'Download resume',
+                                  'Read blog articles',
+                                ],
+                              },
+                            ]);
+                          }}
+                        />
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+
+              {isTyping && (
+                <div className="flex items-start">
+                  <div
+                    aria-label="Assistant is typing"
+                    className="rounded-[14px] rounded-bl-[4px] bg-[#1c222e] border border-white/10 px-4 py-3 flex items-center gap-1.5"
+                  >
+                    <span className="w-2 h-2 rounded-full bg-neon-green animate-bounce motion-reduce:animate-none [animation-delay:-0.25s]" />
+                    <span className="w-2 h-2 rounded-full bg-neon-green animate-bounce motion-reduce:animate-none [animation-delay:-0.12s]" />
+                    <span className="w-2 h-2 rounded-full bg-neon-green animate-bounce motion-reduce:animate-none" />
                   </div>
                 </div>
-              );
-            })}
-
-            {isTyping && (
-              <div className="flex items-start">
-                <div
-                  aria-label="Assistant is typing"
-                  className="rounded-[14px] rounded-bl-[4px] bg-[#1c222e] border border-white/10 px-4 py-3 flex items-center gap-1.5"
-                >
-                  <span className="w-2 h-2 rounded-full bg-neon-green animate-bounce motion-reduce:animate-none [animation-delay:-0.25s]" />
-                  <span className="w-2 h-2 rounded-full bg-neon-green animate-bounce motion-reduce:animate-none [animation-delay:-0.12s]" />
-                  <span className="w-2 h-2 rounded-full bg-neon-green animate-bounce motion-reduce:animate-none" />
-                </div>
-              </div>
-            )}
+              )}
+            </div>
           </div>
 
-          <div className="px-3.5 pt-2.5 pb-3 bg-[#12161d] border-t border-white/10 flex flex-col gap-2.5 shrink-0">
+          <div className="px-3.5 pt-2.5 pb-3 bg-[#12161d] border-t border-white/10 shrink-0">
             <div
-              className="flex flex-wrap items-center gap-1.5"
-              aria-label="Suggested prompts"
+              className={`flex flex-col gap-2.5 ${
+                isFullscreen ? 'w-full max-w-[880px] mx-auto' : 'w-full'
+              }`}
             >
-              {activeSuggestions.slice(0, 4).map((prompt) => (
-                <button
-                  key={prompt}
-                  type="button"
-                  disabled={isTyping}
-                  onClick={() => void sendUserMessage(prompt)}
-                  className="rounded-full bg-dark-blue border border-white/12 px-3 py-1 font-ui font-semibold text-[12px] text-[#d0d7de] hover:border-neon-green/60 hover:text-neon-green transition-colors disabled:opacity-50"
-                >
-                  {prompt}
-                </button>
-              ))}
-            </div>
-
-            <form
-              onSubmit={handleFormSubmit}
-              className="flex items-end gap-2 bg-canvas border border-white/15 rounded-[12px] p-1.5 pl-3 focus-within:border-neon-green/80 transition-colors"
-            >
-              <textarea
-                ref={inputRef}
-                rows={1}
-                maxLength={1000}
-                value={inputValue}
-                onChange={(e) => setInputValue(e.target.value)}
-                onKeyDown={handleTextareaKeyDown}
-                placeholder="Ask about projects, skills, or message Sneh..."
-                aria-label="Chat message"
-                className="flex-1 min-w-0 max-h-24 resize-none bg-transparent py-1.5 font-body text-[14px] text-white placeholder:text-grey/75 focus:outline-none focus-visible:outline-none"
-              />
-              <button
-                type="submit"
-                disabled={!inputValue.trim() || isTyping}
-                aria-label="Send message"
-                className={`w-9 h-9 rounded-[9px] inline-flex items-center justify-center shrink-0 transition-[background-color,color,filter] ${
-                  inputValue.trim() && !isTyping
-                    ? 'bg-neon-green text-black-blue hover:brightness-105'
-                    : 'bg-dark-blue text-grey border border-white/10 cursor-not-allowed'
-                }`}
+              <div
+                className="flex flex-wrap items-center gap-1.5"
+                aria-label="Suggested prompts"
               >
-                <svg
-                  viewBox="0 0 20 20"
-                  fill="none"
-                  className="w-4 h-4"
-                  aria-hidden="true"
+                {activeSuggestions.slice(0, 4).map((prompt) => (
+                  <button
+                    key={prompt}
+                    type="button"
+                    disabled={isTyping}
+                    onClick={() => void sendUserMessage(prompt)}
+                    className="rounded-full bg-dark-blue border border-white/12 px-3 py-1 font-ui font-semibold text-[12px] text-[#d0d7de] hover:border-neon-green/60 hover:text-neon-green transition-colors disabled:opacity-50"
+                  >
+                    {prompt}
+                  </button>
+                ))}
+              </div>
+
+              <form
+                onSubmit={handleFormSubmit}
+                className="flex items-end gap-2 bg-canvas border border-white/15 rounded-[12px] p-1.5 pl-3 focus-within:border-neon-green/80 transition-colors"
+              >
+                <textarea
+                  ref={inputRef}
+                  rows={1}
+                  maxLength={1000}
+                  value={inputValue}
+                  onChange={(e) => setInputValue(e.target.value)}
+                  onKeyDown={handleTextareaKeyDown}
+                  placeholder="Ask about projects, skills, or message Sneh..."
+                  aria-label="Chat message"
+                  className="flex-1 min-w-0 max-h-24 resize-none bg-transparent py-1.5 font-body text-[14px] text-white placeholder:text-grey/75 focus:outline-none focus-visible:outline-none"
+                />
+                <button
+                  type="submit"
+                  disabled={!inputValue.trim() || isTyping}
+                  aria-label="Send message"
+                  className={`w-9 h-9 rounded-[9px] inline-flex items-center justify-center shrink-0 transition-[background-color,color,filter] ${
+                    inputValue.trim() && !isTyping
+                      ? 'bg-neon-green text-black-blue hover:brightness-105'
+                      : 'bg-dark-blue text-grey border border-white/10 cursor-not-allowed'
+                  }`}
                 >
-                  <path
-                    d="M17.2 2.8 9.2 10.8M17.2 2.8l-5 14.4-3-6.4-6.4-3 14.4-5Z"
-                    stroke="currentColor"
-                    strokeWidth="1.8"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              </button>
-            </form>
+                  <svg
+                    viewBox="0 0 20 20"
+                    fill="none"
+                    className="w-4 h-4"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M17.2 2.8 9.2 10.8M17.2 2.8l-5 14.4-3-6.4-6.4-3 14.4-5Z"
+                      stroke="currentColor"
+                      strokeWidth="1.8"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                </button>
+              </form>
+            </div>
           </div>
         </section>
       ) : (

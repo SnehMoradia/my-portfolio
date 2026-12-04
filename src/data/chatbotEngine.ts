@@ -11,6 +11,11 @@ import {
   type PageId,
   type ProjectItem,
 } from './portfolio';
+import {
+  calculateProjectEstimate,
+  parseEstimateQuery,
+  type ProjectEstimateInput,
+} from './projectEstimator';
 
 export type ChatRole = 'user' | 'assistant';
 
@@ -54,6 +59,10 @@ export type ChatAction =
       label: string;
     }
   | {
+      type: 'open_estimator';
+      label: string;
+    }
+  | {
       type: 'external';
       label: string;
       href: string;
@@ -68,6 +77,9 @@ export interface ChatMessage {
   actions?: ChatAction[];
   suggestions?: string[];
   showContactForm?: boolean;
+  prefillContactMessage?: string;
+  showEstimator?: boolean;
+  estimateConfig?: ProjectEstimateInput;
   contactSentNote?: string;
 }
 
@@ -85,6 +97,8 @@ export interface ChatbotReplyPayload {
   actions?: ChatAction[];
   suggestions?: string[];
   showContactForm?: boolean;
+  showEstimator?: boolean;
+  estimateConfig?: ProjectEstimateInput;
   autoNavigate?: {
     page: PageId;
     itemId?: string;
@@ -452,19 +466,17 @@ export function getContextualSuggestions(ctx: ChatContextState): string[] {
 
   if (ctx.currentPage === 'contact') {
     return [
+      'Estimate a project',
       'Send a message here',
       'Download resume',
       'Explore projects',
-      'Who is Sneh?',
     ];
   }
 
   return [
+    'Estimate a project',
     'Explore projects',
     'Tech stack & skills',
-    'Tailwind CSS plugins',
-    'Read blog articles',
-    'Download resume',
     'Send a message',
   ];
 }
@@ -479,7 +491,7 @@ export function createWelcomeMessage(ctx: ChatContextState): ChatMessage {
     createdAt: Date.now(),
     text:
       `Hey! I’m **Sneh’s Portfolio Assistant**.\n\n` +
-      `Ask me anything about **Sneh Moradia’s** ${projects.length} featured projects, open-source Tailwind CSS plugins, tech stack, ${blogPosts.length} blog articles, or send him a direct message right here.`,
+      `Ask me about **Sneh Moradia’s** ${projects.length} projects, ${blogPosts.length} blog articles, tech stack, **get an instant project estimate**, or message him directly right here.`,
     suggestions: getContextualSuggestions(ctx),
   };
 }
@@ -638,6 +650,130 @@ export function generatePortfolioChatReply(
     };
   }
 
+  // 3b. Client Project Estimation & Pricing / Timeline Inquiries
+  const hasProjectSubject =
+    /\b(?:landing page|website|web\s*app|webapp|saas|e-?commerce|online store|wordpress|dashboard|platform|redesign|portfolio site)\b/i.test(
+      normalized,
+    );
+  const isEstimationIntent =
+    /\b(estimat(?:e|ion|ing)|quot(?:e|ation)|pric(?:e|es|ing)|cost|costs|budget|charg(?:e|es|ing)|fee|fees|rate|rates|retainer|how much|how long|timeline|turnaround|ballpark|proposal|scope)\b/i.test(
+      normalized,
+    ) ||
+    (hasProjectSubject &&
+      /\b(need|needed|want|looking|build|building|create|creating|develop|developing|launch|redesign|urgent|asap|rush|deadline)\b/i.test(
+        normalized,
+      ));
+
+  if (isEstimationIntent) {
+    let parsed = parseEstimateQuery(input);
+
+    // Support follow-up refinements like "Show estimate in INR" or "Add payments"
+    const isRefinementOnly =
+      /\b(inr|rs\.?|rupees?|usd|dollars?|₹|\$|add|also|include|with|make it|priority|urgent|fast)\b/i.test(
+        normalized,
+      ) &&
+      !parsed.asksHourlyOrRetainer;
+
+    if (!parsed.hasSpecificDetails && isRefinementOnly && ctx.history?.length) {
+      const priorUserMsgs = ctx.history
+        .filter((h) => h.role === 'user' && normalizeText(h.text) !== normalized)
+        .slice(-3)
+        .reverse();
+      for (const prev of priorUserMsgs) {
+        const prevParsed = parseEstimateQuery(prev.text);
+        if (prevParsed.hasSpecificDetails) {
+          parsed = {
+            ...parsed,
+            hasSpecificDetails: true,
+            input: {
+              ...prevParsed.input,
+              currency:
+                /\b(inr|rs\.?|rupees?|₹)\b/i.test(normalized)
+                  ? 'INR'
+                  : /\b(usd|dollars?|\$)\b/i.test(normalized)
+                    ? 'USD'
+                    : prevParsed.input.currency,
+              pace:
+                parsed.input.pace === 'priority'
+                  ? 'priority'
+                  : prevParsed.input.pace,
+              addons: Array.from(
+                new Set([...prevParsed.input.addons, ...parsed.input.addons]),
+              ),
+            },
+          };
+          break;
+        }
+      }
+    }
+
+    const estimate = calculateProjectEstimate(parsed.input);
+
+    if (parsed.asksHourlyOrRetainer && !parsed.hasSpecificDetails) {
+      return {
+        source: 'local',
+        text:
+          `Sneh offers both **fixed-scope milestone packages** and **ongoing sprint / monthly retainers** for React, TypeScript, Tailwind CSS, GSAP, WordPress, and full-stack delivery.\n\n` +
+          `Typical indicative ranges:\n` +
+          `- **Landing Page:** $400 – $850 (1–2 weeks)\n` +
+          `- **Business / Portfolio Site:** $800 – $1,800 (2–4 weeks)\n` +
+          `- **React / SaaS Web App:** $1,800 – $4,200 (4–8 weeks)\n` +
+          `- **Full-Stack / E-Commerce:** $2,500 – $6,000+ (6–10 weeks)\n\n` +
+          `Configure your exact scope below or tell me what you’re building for a custom ballpark:`,
+        showEstimator: true,
+        estimateConfig: parsed.input,
+        suggestions: [
+          'Estimate a React SaaS app',
+          'Cost for a 6-page website with CMS',
+          'Send a message',
+        ],
+      };
+    }
+
+    if (parsed.hasSpecificDetails) {
+      const featureText =
+        estimate.selectedAddons.length > 0
+          ? estimate.selectedAddons.map((a) => a.label).join(', ')
+          : 'Core responsive build (add Figma, animations, CMS, or payments below)';
+      const pageNote = parsed.input.detectedPageCount
+        ? ` (~${parsed.input.detectedPageCount} pages/screens)`
+        : '';
+
+      return {
+        source: 'local',
+        text:
+          `Here is an **indicative estimate** for your **${estimate.typeSpec.label}**${pageNote}:\n\n` +
+          `- **Estimated Budget:** **${estimate.budgetRangeLabel}**\n` +
+          `- **Estimated Timeline:** **${estimate.timelineLabel}**${
+            parsed.input.pace === 'priority' ? ' (Priority Fast-Track)' : ''
+          }\n` +
+          `- **Included Add-ons:** ${featureText}\n` +
+          `- **Recommended Stack:** ${estimate.recommendedStack.join(', ')}\n\n` +
+          `Adjust any options below to refine the scope or send it straight to Sneh for an exact quote:`,
+        showEstimator: true,
+        estimateConfig: parsed.input,
+        suggestions: [
+          'Show estimate in INR',
+          'Estimate an e-commerce store',
+          'Send a message',
+        ],
+      };
+    }
+
+    return {
+      source: 'local',
+      text:
+        `I can generate a **tailored budget & timeline estimate** for your project! Select your project type, scale, and features below — or describe what you want to build (e.g., *“6-page React site with Figma design and CMS”*):`,
+      showEstimator: true,
+      estimateConfig: parsed.input,
+      suggestions: [
+        'Estimate a React SaaS app',
+        'Cost for a WordPress site in INR',
+        'Landing page with GSAP animations',
+      ],
+    };
+  }
+
   // 4. Greetings & pleasantries
   if (
     /^(hi|hello|hey|heyy+|hii+|yo|hola|namaste|good\s+(morning|afternoon|evening)|howdy)[\s!.,?]*$/i.test(
@@ -694,6 +830,7 @@ export function generatePortfolioChatReply(
       text:
         `I’m **Sneh’s Portfolio Assistant** — built to help visitors explore Sneh Moradia’s work fast.\n\n` +
         `Here’s what you can ask me:\n` +
+        `- **Project Estimates:** “Estimate a React web app” or “Cost for a 6-page site with CMS”\n` +
         `- **Projects & Demos:** “Show Tailwind plugins”, “Tell me about ChatBox”, or “Which projects have live demos?”\n` +
         `- **Skills & Stack:** “Does Sneh know TypeScript / GSAP / WordPress?”\n` +
         `- **Blog & Resume:** “Show blog posts” or “Download resume”\n` +
@@ -774,15 +911,15 @@ export function generatePortfolioChatReply(
           `- **GitHub:** [@SnehMoradia](${GITHUB_URL})\n\n` +
           `Want to drop a quick note right now? Click **Message Sneh Here** below or head to the Contact page.`,
       actions: [
+        { type: 'open_estimator', label: 'Estimate a Project' },
         { type: 'open_contact_form', label: 'Message Sneh Here' },
         { type: 'navigate', label: 'Open Contact Page →', page: 'contact' },
         { type: 'external', label: 'LinkedIn ↗', href: LINKEDIN_URL },
-        { type: 'external', label: 'GitHub ↗', href: GITHUB_URL },
       ],
       suggestions: [
+        'Estimate a React SaaS app',
         'Download resume',
         'Explore projects',
-        'Tech stack & skills',
       ],
     };
   }
@@ -1137,6 +1274,7 @@ export function generatePortfolioChatReply(
       `- His **${blogPosts.length} blog articles** & **resume**\n` +
       `- Sending him a **direct message**`,
     actions: [
+      { type: 'open_estimator', label: 'Estimate a Project' },
       { type: 'open_contact_form', label: 'Message Sneh Directly' },
       { type: 'navigate', label: 'Browse Projects →', page: 'projects' },
     ],
@@ -1157,11 +1295,12 @@ export async function generateSmartChatReply(
 ): Promise<ChatbotReplyPayload> {
   const localReply = generatePortfolioChatReply(query, ctx);
 
-  // Explicit client-side actions (inline contact form, resume download, page navigation)
-  // work instantaneously without needing a roundtrip to an LLM.
+  // Explicit client-side actions (inline contact form, interactive estimator,
+  // resume download, page navigation) run instantaneously and deterministically.
   if (
     localReply.autoNavigate ||
     localReply.showContactForm ||
+    localReply.showEstimator ||
     remoteChatStatus === 'unconfigured'
   ) {
     return localReply;
