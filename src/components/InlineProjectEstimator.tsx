@@ -135,7 +135,7 @@ export default function InlineProjectEstimator({
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-2 max-[380px]:grid-cols-1">
+      <div className="flex flex-wrap items-start justify-between gap-2.5">
         <div className="flex flex-col gap-1.5">
           <span className="font-ui font-semibold text-[11.5px] text-grey">
             Scale
@@ -148,7 +148,7 @@ export default function InlineProjectEstimator({
                   key={scaleItem.id}
                   type="button"
                   onClick={() => setScale(scaleItem.id)}
-                  className={`rounded-[6px] px-2 py-1 font-ui font-bold text-[11px] border transition-colors ${
+                  className={`rounded-[6px] px-2.5 py-1 font-ui font-bold text-[11px] border transition-colors whitespace-nowrap ${
                     active
                       ? 'bg-neon-green/20 text-neon-green border-neon-green/70'
                       : 'bg-black-blue text-grey border-white/10 hover:text-white'
@@ -178,7 +178,7 @@ export default function InlineProjectEstimator({
                   key={paceItem.id}
                   type="button"
                   onClick={() => setPace(paceItem.id)}
-                  className={`rounded-[6px] px-2 py-1 font-ui font-bold text-[11px] border transition-colors ${
+                  className={`rounded-[6px] px-2.5 py-1 font-ui font-bold text-[11px] border transition-colors whitespace-nowrap ${
                     active
                       ? 'bg-neon-green/20 text-neon-green border-neon-green/70'
                       : 'bg-black-blue text-grey border-white/10 hover:text-white'

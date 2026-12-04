@@ -65,7 +65,11 @@ function loadStoredMessages(ctx: ChatContextState): ChatMessage[] {
           typeof (item as ChatMessage).text === 'string',
       )
     ) {
-      return parsed as ChatMessage[];
+      const list = parsed as ChatMessage[];
+      if (list.length === 1 && list[0].id.startsWith('welcome-')) {
+        return [createWelcomeMessage(ctx)];
+      }
+      return list;
     }
   } catch {
     // Ignore storage read errors in restricted contexts
@@ -432,10 +436,15 @@ export default function Chatbot({
 
   useEffect(() => {
     if (!isOpen || !isFullscreen) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    const htmlEl = document.documentElement;
+    const bodyEl = document.body;
+    const prevHtmlOverflow = htmlEl.style.overflow;
+    const prevBodyOverflow = bodyEl.style.overflow;
+    htmlEl.style.overflow = 'hidden';
+    bodyEl.style.overflow = 'hidden';
     return () => {
-      document.body.style.overflow = prevOverflow;
+      htmlEl.style.overflow = prevHtmlOverflow;
+      bodyEl.style.overflow = prevBodyOverflow;
     };
   }, [isOpen, isFullscreen]);
 
@@ -719,7 +728,7 @@ export default function Chatbot({
           aria-labelledby={dialogTitleId}
           className={`flex flex-col overflow-hidden bg-black-blue ${
             isFullscreen
-              ? 'w-full h-dvh rounded-none border-0'
+              ? 'w-full h-full flex-1 rounded-none border-0'
               : 'animate-[chatbot-pop-in_0.34s_cubic-bezier(0.22,1,0.36,1)] motion-reduce:animate-none origin-bottom-right w-[min(400px,calc(100vw-32px))] max-h-[min(560px,calc(100dvh-40px))] border border-white/14 rounded-[18px] shadow-[0_24px_64px_rgba(0,0,0,0.75)] max-[520px]:fixed max-[520px]:inset-x-3 max-[520px]:bottom-3 max-[520px]:w-auto max-[520px]:max-h-[min(82dvh,580px)]'
           }`}
         >
@@ -842,7 +851,7 @@ export default function Chatbot({
             role="log"
             aria-live="polite"
             aria-label="Chat messages"
-            className="chat-scrollbar flex-1 min-h-0 overflow-y-auto px-4 py-4 bg-canvas/70"
+            className="chat-scrollbar flex-1 min-h-0 overflow-y-auto overflow-x-hidden px-4 py-4 bg-canvas/70"
           >
             <div
               className={`flex flex-col gap-3.5 ${
