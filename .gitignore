@@ -9,8 +9,15 @@ lerna-debug.log*
 
 node_modules
 dist
+dist-infinityfree
 dist-ssr
 *.local
+
+# InfinityFree PHP runtime state & config
+infinityfree/api/config.php
+infinityfree/api/data/*.json
+infinityfree/api/data/.session-secret
+infinityfree/api/data/.ga-visitors-cache.json
 
 # Editor directories and files
 .vscode/*
@@ -27,4 +34,5 @@ dist-ssr
 server/data/portfolio-db.json
 server/data/admin-auth.json
 server/data/messages.json
+server/data/visitors.json
 server/data/.session-secret

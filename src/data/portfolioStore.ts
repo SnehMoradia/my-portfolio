@@ -215,27 +215,49 @@ export async function apiAddBlogPost(
   return hydratePayload(payload).blogPosts;
 }
 
+function buildMethodRequest(
+  url: string,
+  method: 'GET' | 'POST' | 'PUT' | 'DELETE',
+  body?: unknown,
+): { targetUrl: string; init: RequestInit } {
+  const isOverride = method === 'PUT' || method === 'DELETE';
+  const targetUrl = isOverride
+    ? `${url}${url.includes('?') ? '&' : '?'}_method=${method}`
+    : url;
+
+  return {
+    targetUrl,
+    init: {
+      method: isOverride ? 'POST' : method,
+      ...(isOverride
+        ? { headers: { 'X-HTTP-Method-Override': method } }
+        : {}),
+      ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
+    },
+  };
+}
+
 export async function apiUpdateBlogPost(
   originalId: string,
   post: BlogPostItem,
 ): Promise<BlogPostItem[]> {
-  const payload = await requestApi(
+  const { targetUrl, init } = buildMethodRequest(
     `/api/blogs/${encodeURIComponent(originalId)}`,
-    {
-      method: 'PUT',
-      body: JSON.stringify(dehydrateBlogPost(post)),
-    },
+    'PUT',
+    dehydrateBlogPost(post),
   );
+  const payload = await requestApi(targetUrl, init);
   return hydratePayload(payload).blogPosts;
 }
 
 export async function apiDeleteBlogPost(
   postId: string,
 ): Promise<BlogPostItem[]> {
-  const payload = await requestApi(
+  const { targetUrl, init } = buildMethodRequest(
     `/api/blogs/${encodeURIComponent(postId)}`,
-    { method: 'DELETE' },
+    'DELETE',
   );
+  const payload = await requestApi(targetUrl, init);
   return hydratePayload(payload).blogPosts;
 }
 
@@ -253,13 +275,12 @@ export async function apiUpdateProject(
   originalId: string,
   project: ProjectItem,
 ): Promise<ProjectItem[]> {
-  const payload = await requestApi(
+  const { targetUrl, init } = buildMethodRequest(
     `/api/projects/${encodeURIComponent(originalId)}`,
-    {
-      method: 'PUT',
-      body: JSON.stringify(dehydrateProject(project)),
-    },
+    'PUT',
+    dehydrateProject(project),
   );
+  const payload = await requestApi(targetUrl, init);
   return hydratePayload(payload).projects;
 }
 
@@ -276,10 +297,11 @@ export async function apiMoveProjectUp(
 export async function apiDeleteProject(
   projectId: string,
 ): Promise<ProjectItem[]> {
-  const payload = await requestApi(
+  const { targetUrl, init } = buildMethodRequest(
     `/api/projects/${encodeURIComponent(projectId)}`,
-    { method: 'DELETE' },
+    'DELETE',
   );
+  const payload = await requestApi(targetUrl, init);
   return hydratePayload(payload).projects;
 }
 
@@ -379,9 +401,13 @@ export async function apiMarkMessageRead(
 export async function apiDeleteMessage(
   id: string,
 ): Promise<ContactMessageItem[]> {
-  const data = await requestJson<{ messages: ContactMessageItem[] }>(
+  const { targetUrl, init } = buildMethodRequest(
     `/api/messages/${encodeURIComponent(id)}`,
-    { method: 'DELETE' },
+    'DELETE',
+  );
+  const data = await requestJson<{ messages: ContactMessageItem[] }>(
+    targetUrl,
+    init,
   );
   return data.messages;
 }

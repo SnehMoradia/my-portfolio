@@ -8,6 +8,7 @@ import BlogPage from './components/BlogPage';
 import BlogPostPage from './components/BlogPostPage';
 import ContactPage from './components/ContactPage';
 import AdminPage from './components/AdminPage';
+import Chatbot from './components/Chatbot';
 import {
   type BlogPostItem,
   type PageId,
@@ -26,6 +27,8 @@ import {
   getDefaultPortfolioData,
   type PortfolioDataState,
 } from './data/portfolioStore';
+import { trackPageView } from './data/analytics';
+import { syncVisitorCount } from './data/visitorStore';
 
 interface RouteState {
   page: PageId;
@@ -127,6 +130,22 @@ function App() {
       window.removeEventListener('focus', refreshFromServer);
     };
   }, []);
+
+  useEffect(() => {
+    const isAdmin = route.page === 'admin';
+    void syncVisitorCount({ increment: !isAdmin });
+    if (!isAdmin) {
+      const pagePath =
+        route.page === 'home'
+          ? '/'
+          : route.page === 'project-detail'
+            ? `/projects/${route.itemId ?? ''}`
+            : route.page === 'blog-detail'
+              ? `/blog/${route.itemId ?? ''}`
+              : `/${route.page}`;
+      trackPageView(pagePath);
+    }
+  }, [route.page, route.itemId]);
 
   useEffect(() => {
     const syncRoute = () => {
@@ -344,6 +363,15 @@ function App() {
         />
       )}
       {renderPage()}
+      {route.page !== 'admin' && !(isLoading && loadingKey === 0) && (
+        <Chatbot
+          projects={projects}
+          blogPosts={blogPosts}
+          currentPage={route.page}
+          currentItemId={route.itemId}
+          onNavigatePage={handleNavigatePage}
+        />
+      )}
     </>
   );
 }

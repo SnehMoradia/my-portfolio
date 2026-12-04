@@ -1,0 +1,17 @@
+RewriteEngine On
+RewriteBase /
+
+# Block direct HTTP access to runtime data and config files
+RewriteRule ^api/data/ - [F,L]
+RewriteRule ^api/config(\.example)?\.php$ - [F,L]
+
+# Route all /api/* requests to PHP API controller
+RewriteRule ^api/(.*)$ api/index.php [L,QSA]
+
+# Serve existing static files and directories directly
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+# Fallback clean routes to the React SPA
+RewriteRule ^ index.html [L]

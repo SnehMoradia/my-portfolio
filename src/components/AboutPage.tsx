@@ -208,7 +208,7 @@ export default function AboutPage({
           titleId="resume-modal-title"
           onClose={() => setShowResumeModal(false)}
         >
-          <pre className="bg-canvas border border-[#262c36] rounded-[10px] p-4 font-body text-[14px] leading-[1.55] text-[#d0d7de] whitespace-pre-wrap m-0">
+          <pre className="w-full max-w-full bg-canvas border border-[#262c36] rounded-[10px] p-4 font-body text-[14px] leading-[1.55] text-[#d0d7de] whitespace-pre-wrap [overflow-wrap:anywhere] overflow-x-hidden m-0">
             {RESUME_SUMMARY_TEXT}
           </pre>
           <div className="flex justify-end gap-3">

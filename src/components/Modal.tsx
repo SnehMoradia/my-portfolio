@@ -28,7 +28,7 @@ export default function Modal({ title, titleId, onClose, children }: ModalProps)
       onClick={onClose}
     >
       <div
-        className="w-full max-w-[680px] max-h-[90vh] overflow-y-auto bg-black-blue border border-[rgba(213,255,63,0.28)] rounded-2xl p-8 text-white shadow-[0_24px_64px_rgba(0,0,0,0.65)] flex flex-col gap-5"
+        className="chat-scrollbar w-full max-w-[680px] max-h-[90vh] overflow-y-auto overflow-x-hidden bg-black-blue border border-[rgba(213,255,63,0.28)] rounded-2xl p-8 max-[640px]:p-5 text-white shadow-[0_24px_64px_rgba(0,0,0,0.65)] flex flex-col gap-5"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between gap-4">

@@ -1,5 +1,7 @@
 import logoWhiteImg from '../assets/logo-white.png';
 import type { PageId } from '../data/portfolio';
+import { useVisitorCount } from '../data/visitorStore';
+import VisitorCounter from './VisitorCounter';
 
 export interface FooterProps {
   onNavigatePage?: (
@@ -7,9 +9,13 @@ export interface FooterProps {
     sectionId?: string,
     itemId?: string,
   ) => void;
+  visitorCount?: number;
 }
 
-export default function Footer(_props: FooterProps) {
+export default function Footer({ visitorCount }: FooterProps) {
+  const { count, loading } = useVisitorCount();
+  const resolvedCount = visitorCount ?? count;
+
   return (
     <footer className="w-full bg-black-blue rounded-t-[20px] px-[50px] py-[54px] flex items-center justify-between gap-10 overflow-hidden max-[860px]:flex-col max-[860px]:items-start max-[860px]:px-6 max-[860px]:py-10">
       <img
@@ -27,9 +33,21 @@ export default function Footer(_props: FooterProps) {
           <span className="font-bold text-neon-green">pixel</span>{' '}
           <span className="font-medium text-footer-muted">at a time.</span>
         </p>
-        <p className="font-body font-semibold text-[20px] leading-normal text-footer-copyright whitespace-nowrap max-[640px]:text-[15px]">
-          © 2026 Sneh Moradia
-        </p>
+        <div className="mt-2 flex flex-wrap items-center justify-end gap-x-4 gap-y-2 max-[860px]:justify-start">
+          <p className="font-body font-semibold text-[20px] leading-normal text-footer-copyright whitespace-nowrap max-[640px]:text-[15px]">
+            © 2026 Sneh Moradia
+          </p>
+          <span
+            className="text-footer-copyright/70 select-none max-[420px]:hidden"
+            aria-hidden="true"
+          >
+            ·
+          </span>
+          <VisitorCounter
+            count={resolvedCount}
+            loading={visitorCount === undefined ? loading : false}
+          />
+        </div>
       </div>
     </footer>
   );

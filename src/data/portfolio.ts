@@ -135,7 +135,7 @@ export const NAV_ITEMS: NavItem[] = [
 ];
 
 export const LINKEDIN_URL =
-  'https://www.linkedin.com/in/sneh-moradia-40a962268/?lipi=urn%3Ali%3Apage%3Ad_flagship3_profile_view_base_contact_details%3BE2YcQdtPT7WPg2UeZVDVew%3D%3D';
+  'https://www.linkedin.com/in/sneh-moradia-40a962268/';
 export const GITHUB_URL = 'https://github.com/SnehMoradia';
 export const CONTACT_EMAIL = 'snehmoradia123@gmail.com';
 

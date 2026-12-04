@@ -1,0 +1,21 @@
+{
+  "name": "Sneh Moradia — Portfolio",
+  "short_name": "Sneh Moradia",
+  "description": "Portfolio of Sneh Moradia, Frontend Developer and UI Architect based in Ahmedabad, India.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#131313",
+  "theme_color": "#131313",
+  "icons": [
+    {
+      "src": "/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
